@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha de Herói</title>
+<meta name="claude:search" content="Aplicativo de fichas de personagem para o RPG 3D&T Alpha, feito por fã. O jogador cria o herói num passo a passo, distribui pontos em Força, Habilidade, Resistência, Armadura e Poder de Fogo, escolhe raça, vantagens, desvantagens (incluindo todas as formas de Insano), perícias e magias, e acompanha PV, PM e experiência durante a campanha. Visual colorido em estilo anime, com cartões e cores vivas; funciona no celular e no computador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffcf33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@400;700;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17151f);--ink:light-dark(#17151f,#f4f2fa);--soft:light-dark(#f3f1f8,#221f2d);--line:light-dark(#e2deec,#363246);--mute:light-dark(#5d5870,#aaa4bd);
+--sun:#ffcf33;--blue:light-dark(#2453ff,#6f8dff);--pink:light-dark(#e8236f,#ff5c9d);--card:light-dark(#ffffff,#1e1b29);
+--F:#ff4b3e;--H:#ffa600;--R:#12b5a6;--A:#2f5bff;--P:#ff3d8b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:800;font-size:14px;margin:0 0 4px;color:var(--mute)}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header.top{background:var(--sun);color:#17151f;position:relative;overflow:hidden;border-bottom:4px solid #17151f}
+header.top::before{content:"";position:absolute;inset:-50% -10% -50% 40%;background:repeating-conic-gradient(from 0deg at 70% 50%,#17151f0f 0 4deg,transparent 4deg 12deg);pointer-events:none}
+header.top::after{content:"";position:absolute;inset:0;background:radial-gradient(#17151f22 1.2px,transparent 1.6px) 0 0/10px 10px;mask:linear-gradient(90deg,transparent 30%,#000);pointer-events:none}
+.topin{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-size:clamp(24px,5vw,34px);letter-spacing:.5px;text-shadow:3px 3px 0 #fff}
+.logo small{display:block;font:800 13px Nunito,sans-serif;text-shadow:none;letter-spacing:0}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #17151f;background:#fff;color:#17151f;font-weight:900;box-shadow:3px 3px 0 #17151f;transition:transform .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17151f}
+.btn.pri{background:var(--pink);color:#fff}
+.btn.blu{background:#2453ff;color:#fff}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
+.btn.ghost{background:transparent;box-shadow:none;border-color:var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hero-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;padding-block:24px}
+.hc{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:16px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;box-shadow:6px 6px 0 var(--sun);cursor:pointer;text-align:left;width:100%}
+.hc:hover{box-shadow:6px 6px 0 var(--pink)}
+.hc h3{font-size:22px;margin-bottom:2px;overflow-wrap:anywhere}
+.por{width:84px;height:84px;border-radius:18px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:400 34px "Dela Gothic One",sans-serif;color:var(--mute);overflow:hidden;padding:0}
+.por img{width:100%;height:100%;object-fit:cover}
+.mini{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-weight:900;font-size:13px;background:var(--soft);border:1.5px solid var(--line)}
+.chip b{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.newc{border:3px dashed var(--line);border-radius:22px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:transparent;font-weight:900;color:var(--mute);width:100%}
+.newc span{font:400 40px "Dela Gothic One",sans-serif;color:var(--pink)}
+.ch-head{background:var(--sun);color:#17151f;border-bottom:4px solid #17151f;position:relative;overflow:hidden}
+.ch-head::after{content:"";position:absolute;inset:0;background:radial-gradient(#17151f1f 1.2px,transparent 1.6px) 0 0/10px 10px;mask:linear-gradient(90deg,transparent 40%,#000);pointer-events:none}
+.ch-in{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-block:14px}
+.ch-in .por{width:clamp(72px,16vw,108px);height:clamp(72px,16vw,108px);border:3px solid #17151f;background:#fff;cursor:pointer;color:#17151f}
+.ch-in h1{font-size:clamp(26px,5.4vw,44px);overflow-wrap:anywhere}
+.ch-sub{font-weight:800;font-size:15px}
+.ptsbox{background:#17151f;color:#fff;border-radius:18px;padding:8px 14px;text-align:center;min-width:92px}
+.ptsbox .n{font:400 34px/1 "Dela Gothic One",sans-serif;color:var(--sun)}
+.ptsbox.bad .n{color:#ff6b6b}
+.ptsbox small{display:block;font-weight:800;font-size:12px;opacity:.85}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:12px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:2px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:900}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.wz{border-color:var(--pink);color:var(--pink)}
+.tab.wz[aria-selected=true]{background:var(--pink);color:#fff}
+main.pane{padding-block:18px 60px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.card h2{font-size:22px;margin-bottom:12px}
+.card h2 small{font:800 14px Nunito,sans-serif;color:var(--mute);margin-left:6px}
+.card h3{font-size:18px;margin:16px 0 8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.attr{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center;padding:8px 0;border-bottom:2px dashed var(--line)}
+.attr:last-child{border:0}
+.ab{grid-row:span 2;width:62px;height:62px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:400 26px/1 "Dela Gothic One",sans-serif;border:2.5px solid #17151f;box-shadow:3px 3px 0 #17151f}
+.ab small{font:900 10px Nunito,sans-serif;margin-top:2px}
+.an{font-weight:900}
+.an small{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step .v{font:400 22px "Dela Gothic One",sans-serif;min-width:30px;text-align:center}
+.bon{width:70px;min-height:40px;padding:6px;text-align:center;margin-left:auto}
+.rb{font-size:13px;font-weight:900;color:var(--blue)}
+.derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.dv{background:var(--soft);border-radius:16px;padding:10px 12px}
+.dv b{display:block;font:400 26px/1.1 "Dela Gothic One",sans-serif}
+.dv span{font-size:13px;font-weight:800;color:var(--mute)}
+.bud{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
+.bud div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.warn{background:light-dark(#fff1f4,#3a1622);border:2px solid var(--pink);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;margin-bottom:12px}
+.warn p,.ok p{margin:2px 0}
+.ok{background:light-dark(#eef4ff,#1a2240);border:2px solid var(--blue);border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;margin-bottom:12px}
+.items{display:flex;flex-direction:column;gap:10px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--soft);border-radius:16px;padding:12px}
+.it h4{margin:0;font-size:17px;font-weight:900;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.it p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.cost{font:400 16px "Dela Gothic One",sans-serif;padding:2px 10px;border-radius:999px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.cost.neg{background:var(--pink);color:#fff}
+.cost.zero{background:var(--line);color:var(--ink)}
+.conf{font-size:12px;font-weight:900;color:var(--pink);border:1.5px solid var(--pink);border-radius:999px;padding:0 8px}
+.itc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.meter{margin-bottom:18px}
+.meter .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meter .big{font:400 clamp(36px,9vw,56px)/1 "Dela Gothic One",sans-serif}
+.meter .big small{font-size:.45em;color:var(--mute)}
+.bar{height:22px;border-radius:999px;background:var(--soft);border:2px solid var(--ink);overflow:hidden;margin:8px 0 10px}
+.bar i{display:block;height:100%;transition:width .2s}
+.bar.pv i{background:var(--F)}.bar.pm i{background:var(--A)}
+.qb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:8px}
+.qb button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:17px}
+.qb .minus{color:var(--F)}.qb .plus{color:var(--R)}
+.conds{display:flex;flex-wrap:wrap;gap:8px}
+.cond{min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:4px 14px;font-weight:800}
+.cond[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.cond.auto{background:var(--F);color:#fff;border-color:var(--F)}
+.peline{display:grid;grid-template-columns:90px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.peline b{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.hist{max-height:360px;overflow:auto;font-size:14px}
+.hist div{padding:6px 0;border-bottom:1px dashed var(--line)}
+.hist time{color:var(--mute);font-weight:800;margin-right:6px}
+.prog{height:14px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--pink)}
+.rules{margin:0;padding-left:20px;font-size:15px}
+.rules li{margin:4px 0}
+/* passo a passo */
+.wbar{display:flex;gap:4px;margin:4px 0 14px}
+.wbar button{flex:1;height:10px;border:0;border-radius:99px;background:var(--line);padding:0;min-height:0}
+.wbar button.done{background:var(--blue)}
+.wbar button.cur{background:var(--pink)}
+.whead{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.wnum{flex:none;width:58px;height:58px;border-radius:50%;background:var(--pink);color:#fff;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font:400 26px "Dela Gothic One",sans-serif;box-shadow:3px 3px 0 var(--ink)}
+.whead h2{font-size:clamp(24px,4.6vw,34px)}
+.whead p{margin:6px 0 0;max-width:70ch}
+.tip{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.tip b{color:var(--pink)}
+.wnav{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.scl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.scb{text-align:left;border:2.5px solid var(--line);background:var(--card);border-radius:18px;padding:12px;min-height:44px}
+.scb b{display:block;font:400 20px "Dela Gothic One",sans-serif}
+.scb[aria-pressed=true]{border-color:var(--ink);background:var(--sun);color:#17151f;box-shadow:4px 4px 0 var(--ink)}
+/* modal */
+.ov{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--bg);width:min(760px,100%);max-height:92%;border-radius:24px 24px 0 0;display:flex;flex-direction:column;border:3px solid var(--ink);border-bottom:0}
+@media(min-width:760px){.ov{align-items:center;padding:24px}.md{border-radius:24px;border-bottom:3px solid var(--ink)}}
+.mdh{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:2px solid var(--line)}
+.mdh h2{font-size:22px;flex:1}
+.mdb{padding:14px 16px;overflow:auto;flex:1}
+.mdf{padding:12px 16px;border-top:2px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.pick h4{margin:0;font-size:16px;font-weight:900;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pick p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.opts{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px}
+.opt b{font-weight:900}
+.opt p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:900;z-index:60;max-width:90%}
+.banner{background:var(--pink);color:#fff;font-weight:800;font-size:14px;padding:8px 16px;text-align:center}
+footer.ft{padding-block:24px 40px;color:var(--mute);font-size:13px;border-top:2px solid var(--line)}
+.print-only{display:none}
+@media(max-width:560px){.ch-in{grid-template-columns:auto minmax(0,1fr)}.ptsbox{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px}.peline{grid-template-columns:minmax(0,1fr) auto auto}.peline .d{display:none}.qb{grid-template-columns:repeat(4,minmax(0,1fr))}.qb .cust{grid-column:1/-1}.wnum{width:46px;height:46px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header.top,.tabs,.noprint,footer.ft,.banner{display:none!important}.print-only{display:block}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header class="top">
+  <div class="wrap topin">
+    <button class="btn sm ghost" id="backBtn" data-act="home" hidden style="border-color:#17151f;color:#17151f">‹ Fichas</button>
+    <div class="logo disp">Ficha de Herói<small>para 3D&amp;T Alpha · feito por fã</small></div>
+    <span class="sp"></span>
+    <button class="btn sm" data-act="rules">Regras da mesa</button>
+    <button class="btn sm" data-act="help">Ajuda</button>
+  </div>
+</header>
+<div id="app"><p class="wrap" style="padding-block:30px">Carregando as fichas…</p></div>
+<footer class="ft"><div class="wrap">Ficha de Herói é um aplicativo gratuito feito por fã, sem ligação com a Jambô Editora. Custos e números seguem o Manual 3D&amp;T Alpha – Edição Revisada (distribuído gratuitamente pela editora); as descrições são resumos próprios, então consulte o Manual para o texto completo. As fichas ficam guardadas só neste aparelho; use “Exportar” para fazer cópia de segurança ou levar para outro aparelho.</div></footer>
+<div id="modal"></div>
+<input type="file" id="fileImport" accept=".json,application/json,text/plain" hidden>
+<input type="file" id="filePortrait" accept="image/*" hidden>
+
+<script>
+const MAG=[["Acordar","Elemental (espírito)","","1 ou 5 PMs por criatura (veja adiante)","longo","instantânea",0],["Ao Alcance da Mão","Elemental (água ou terra) ou Negra","","2 PMs","pessoal","sustentável",0],["O Amor Incontestável de Raviollius","Branca ou Elemental (espírito)","","2 PMs","longo","sustentável",0],["Anfíbio","Elemental (ar ou água)","","1 PM por criatura","curto","sustentável",0],["A Aporrinhação de Nimb","Elemental (ar)","","1 PM por turno","curto","sustentável",0],["O Apavorante Gás de Luigi","Elemental (ar)","","1 PM por criatura","curto","1d minutos",0],["Arma de Allihanna","Elemental (água ou terra)","","até 5 PMs por turno","pessoal","sustentável",0],["Armadura de Allihanna","Elemental (água ou terra)","","até 5 PMs por turno","pessoal","sustentável",0],["Armadura Elétrica","Elemental (ar)","","até 5 PMs por turno","pessoal","sustentável",0],["Armadura Extra","todas","","1 a 3 PMs por turno (veja adiante)","curto","sustentável",0],["Armadura Espiritual","Elemental (espírito)","","5 PMs","pessoal","sustentável",0],["Arpão","Negra","","15 PMs","longo","instantânea",0],["Asfixia","Elemental (ar) ou Negra","","2 PMs","curto","sustentável",0],["Ataque Mágico","todas","","1 a 5 PMs","longo","instantânea",1],["Ataque Vibratório","Elemental (ar)","","10 PMs","curto","instantânea",0],["Ataque Vorpal","Branca ou Elemental (ar)","","1 PM por turno","curto","sustentável",0],["Aumento de Dano","todas","","1 a 5 PMs por turno","curto","sustentável",0],["Barreira Mística","Branca","","1 a 5 PMs por turno","pessoal","sustentável",0],["Barreira de Vento","Elemental (ar)","","5 ou mais PMs por alvo por turno","curto","sustentável",0],["Bola de Fogo","Elemental (fogo)","","1 a 10 PMs","longo","instantânea",0],["Bola de Lama","Elemental (terra)","","1 PM","curto","instantânea",0],["Bola de Vento","Elemental (ar)","","8 PMs","longo","instantânea",0],["Bolas Explosivas","Elemental (fogo)","","1 PM","curto","instantânea",0],["Bomba Aérea","Elemental (ar)","","1 a 10 PMs","longo","instantânea",0],["Bomba de Luz","Elemental (fogo)","","1 a 5 PMs","longo","instantânea",0],["Bomba de Terra","Elemental (terra)","","10 PMs","longo","instantânea",0],["Bomba de Vento","Elemental (ar)","","1 a 10 PMs","longo","instantânea",0],["Brilho de Espírito","Elemental (espírito)","","10 PMs","longo","instantânea",0],["Brilho Explosivo","Elemental (fogo)","Clericato","25 PMs","longo","instantânea",0],["Buraco Negro","Negra","Clericato","60 PMs","veja adiante","3 turnos",0],["Cajado em Cobra","Elemental (terra) ou Negra","","2 PMs","curto","sustentável",0],["Cancelamento de Magia","todas","","duas vezes o custo original (veja adiante)","curto","permanente",1],["Cancelamento Superior","Branca","","o custo original (veja adiante)","curto","permanente",0],["O Canto da Sereia","Elemental (espírito) (mas veja a seguir)","","2 PMs por criatura","longo","sustentável",0],["Cegueira","Branca ou Negra","","3 PMs","longo","permanente",0],["Chuva Congelante","Elemental (água)","","10 PMs ou mais (veja adiante)","pessoal","permanente",0],["Chuva Quente","Elemental (água ou fogo)","","0","pessoal","sustentável",0],["Coma","Negra","","20 PMs","toque","permanente",0],["Comando de Khalmyr","Elemental (espírito)","","4 PMs","curto","instantânea",0],["Consertar","Elemental (terra)","","1 PM ou mais","toque","permanente",0],["Contra-Ataque Mental","Elemental (espírito)","","10 PMs","pessoal","sustentável",0],["Controle de Mortos-Vivos","Negra","","2 PMs por morto-vivo","longo","permanente",0],["Corpo Elemental","Elemental (todas)","","20 PMs ou mais por hora (veja adiante)","pessoal","sustentável",0],["O Crânio Voador de Vladislav","Negra","","3 PMs","longo","instantânea",0],["Criar Pântano","Elemental (água ou terra) ou Negra","","1 PM ou mais","longo","permanente",0],["Criar Vento","Elemental (ar)","","1 a 5 PMs por turno","longo","sustentável",0],["Criação de Mortos-Vivos","Negra","","1 a 5 PMs","longo","sustentável",0],["Criatura Mágica","todas","","1 a 5 PMs","longo","sustentável",0],["Criatura Mágica Superior","todas","","2 a 10 PMs","longo","sustentável",0],["Criatura Mágica Suprema","todas","","1 a 10 PMs","longo","sustentável",0],["Cura Mágica","Branca","Clericato","2 PMs para cada 1d PVs, ou 4 PMs para outros efeitos (veja adiante)","toque","instantânea",0],["Cura Mágica Superior","Branca","Clericato, Código de Honra (1ª Lei de Asimov, Honestidade ou Heróis)","1 PM para cada 1d PVs (veja adiante)","toque","instantânea",0],["Cura de Maldição","Branca","Clericato, Código de Honra (1ª Lei de Asimov, Honestidade ou Heróis)","10 PMs","toque","instantânea",0],["Cura Para o Mal","Branca","","4 PMs","toque","instantânea",0],["Cura para os Mortos","Negra","Clericato, Código de Honra (1ª Lei de Asimov, Honestidade ou Heróis)","2 PMs para cada 1d PVs (veja adiante)","toque","instantânea",0],["Cura Total","Branca","Clericato, Código de Honra (1ª Lei de Asimov, Honestidade ou Heróis)","10 ou 20 PMs (veja adiante)","toque","instantânea",0],["Dardos da Agonia","Elemental (água)","Arcano ou Clericato","5 PMs","curto","instantânea",0],["Desejo","Branca, Elemental e Negra (o conjurador deve ter todas as escolas)","Arcano ou Clericato","5 PMs permanentes","ilimitado","permanente",0],["Desmaio","Branca, Elemental (espírito) ou Negra","","2 PMs ou mais por criatura (veja adiante)","longo","veja adiante",0],["Destrancar","Branca","","1 PM","toque","instantânea",0],["Destruição do Espírito","Elemental (espírito)","","40 PMs","curto","instantânea",0],["Desvio de Disparos","Branca ou Elemental (ar)","","1 a 5 PMs","pessoal","sustentável",0],["Detecção de Magia","todas","","1 PM","longo","sustentável",1],["Detecção do Mal","Branca","","1 PM","pessoal","sustentável",0],["Dominação Total","Branca, Elemental e Negra (o conjurador deve ter todas as escolas)","","40 PMs","curto","permanente",0],["Encontro Aleatório","Negra","","4 PMs","10km","instantânea",0],["Enfraquecer Magia","Branca","","10 PMs","pessoal","sustentável",0],["Enxame de Trovões","Branca ou Elemental (ar)","","4 PMs","longo","instantânea",0],["A Erupção de Aleph","Elemental (fogo ou terra)","","10 PMs","longo","instantânea",0],["A Escapatória de Valkaria","Branca ou Negra","Clericato","1 PM para cada 4 criaturas","curto","instantânea",0],["Esconjuro de Mortos-Vivos","Branca ou Elemental (espírito)","Clericato","1 PM por morto-vivo","curto","permanente",0],["Escuridão","Negra","","2 PMs","curto","permanente",0],["Explosão","Elemental (todas) ou Negra","","2 PMs para cada 1d de dano (veja adiante)","longo","instantânea",0],["Fada Servil","Branca ou Elemental (espírito)","","1 PM","longo","sustentável",0],["Farejar Tesouro","Branca ou Elemental (espírito)","","1 PM","veja adiante","instantânea",0],["Fascinação","Branca ou Elemental (espírito)","","10 PMs","toque","permanente",0],["Feras de Tenebra","Negra","","2 PMs por turno","longo","sustentável",0],["Ferrões Venenosos","Elemental (água) ou Negra","","3 PMs","curto","instantânea",0],["Fios de Gelo","Elemental (água)","","10 PMs","curto","instantânea",0],["Flecha de Vento","Elemental (ar)","","0","curto","instantânea",0],["A Flor Perene de Milady “A”","Branca ou Elemental (água)","","0","curto","permanente",0],["Fome de Megalokk","Negra","","15 PMs","curto","instantânea",0],["Força Mágica","todas","","2 a 10 PMs","curto","sustentável",1],["Fúria de Beluhga","Elemental (água)","","30 PMs","longo","instantânea",0],["Fúria Guerreira","Elemental (espírito)","","2 PMs","curto","sustentável",0],["A Furtividade de Hyninn","Branca ou Negra","","1 PM","toque","sustentável",0],["A Gagueira de Raviollius","Branca ou Elemental (água ou ar)","","2 PMs","curto","sustentável",0],["Garras de Atavus","Elemental (água ou terra)","","5 PMs","curto","sustentável",0],["Ilusão","todas","","1 PM ou mais (veja adiante)","longo","sustentável",0],["Ilusão Avançada","todas","","2 PMs ou mais (veja adiante)","longo","sustentável",0],["Ilusão Total","todas","","4 PMs ou mais (veja adiante)","longo","sustentável",0],["Imagem Turva","Branca ou Negra","","3 PMs","curto","sustentável",0],["Impulso","Elemental (espírito)","","2 PMs","curto","sustentável",0],["Inferno de Gelo","Branca ou Elemental (água)","","5 PMs","curto","instantânea",0],["Invisibilidade","todas","","1 PM ou mais (veja adiante)","curto","sustentável",0],["Invisibilidade Superior","todas","","2 PMs ou mais (veja adiante)","curto","sustentável",0],["Invocação do Dragão","veja adiante","","veja adiante","100km","instantânea",0],["Invocação do Elemental","Elemental (todas)","","2 a 10 PMs (veja adiante)","longo","sustentável",0],["Invocação do Elemental Superior","todas","","2 a 10 PMs","longo","sustentável",0],["Invocação do Elemental Supremo","todas","","2 a 10 PMs","longo","sustentável",0],["Invulnerabilidade","todas","","2 a 6 PMs por turno (veja adiante)","curto","sustentável",0],["Lágrimas de Hyninn","Branca","","3 PMs","toque","permanente",0],["Lágrimas de Wynna","Negra","","25 PMs","toque","permanente",0],["Lâmina d’Água","Elemental (água) ou Negra","","10 PMs","curto","sustentável",0],["A Lança Infalível de Talude","Branca ou Elemental (fogo)","","1 a 5 PMs","longo","instantânea",0],["Leitura de Lábios","Branca ou Elemental (ar)","Insano","1 PM","longo","sustentável",0],["A Loucura de Atavus","Negra","Insano","2 a 15 PMs (veja adiante)","toque","1 dia",0],["Luz","Branca ou Elemental (fogo)","","1 PM","toque","sustentável",0],["A Mágica Silenciosa de Talude","Elemental (ar)","","1 PM","pessoal","sustentável",0],["Maldição das Trevas","Negra","","5 a 15 PMs permanentes","","permanente",0],["Marcha da Batalha","Elemental (espírito)","","2 a 10 PMs por turno","curto","sustentável",0],["Marcha da Coragem","Branca ou Elemental (espírito)","","1 PM","curto","sustentável",0],["Magia Perdida","Branca ou Elemental (espírito)","","1 PM","toque","permanente",0],["Marionete","Elemental (terra) ou Negra","","10 PMs por hora","curto","sustentável",0],["Mata-Dragão","Negra","","30 PMs","longo","instantânea",0],["Megalon","Elemental (água ou terra)","","5 PMs por turno","toque","sustentável",0],["Mikron","Elemental (água ou terra)","","5 PMs","toque","permanente",0],["Um Momento de Tormenta","Negra","","10 PMs","pessoal","sustentável",0],["Monstros do Pântano","Elemental (água ou terra) ou Negra","","3 PMs por troll","curto","sustentável",0],["Morte Estelar","Branca, Elemental e Negra (o conjurador deve ter todas as escolas)","Arcano","5 PMs permanentes","longo","instantânea",0],["Mundo dos Sonhos","Elemental (espírito)","","2 PMs por alvo","longo","sustentável",0],["Muralha de Energia","Elemental (espírito)","","4 PMs ou mais","curto","sustentável",0],["Nevasca","Elemental (água)","","5 PMs","longo","sustentável",0],["Nevoeiro de Hyninn","Elemental (água)","","1 PM por turno","curto","sustentável",0],["Nevoeiro de Sszzaas","Elemental (água) ou Negra","","2 PMs por turno","curto","sustentável",0],["Nobre Montaria","Branca ou Elemental (ar)","","5 PMs por grifo","longo","sustentável",0],["A Nulificação Total de Talude","Branca ou Negra","","50 PMs","toque","permanente",0],["Ondas de Vento","Elemental (ar)","","2 a 10 PMs","longo","instantânea",0],["Pacto com a Serpente","Elemental (fogo) ou Negra","","1 PM por dragoa","longo","sustentável",0],["Pânico","Negra","","2 PMs por criatura","longo","sustentável",0],["Paralisia","Branca ou Negra","","2 PMs por criatura","curto","sustentável",0],["Paz de Marah","Branca","","10 PMs","longo","sustentável",0],["Pequenos Desejos","todas","","0","curto","sustentável",1],["Permanência","Elemental (terra)","","1 a 5 PMs permanentes (veja adiante)","curto","permanente",0],["Petrificação","Elemental (terra)","","5 PMs","toque","permanente",0],["Poder Telepático","Elemental (espírito)","","5 PMs","pessoal","sustentável",0],["Porta Dimensional","Elemental (espírito)","","5 PMs","pessoal","instantânea",0],["Praga de Kobolds","Elemental (terra) ou Negra","","5 a 15 PMs","curto","sustentável",0],["Presença Distante","Elemental (espírito)","","1 ou 10 PMs por minuto (veja adiante)","veja adiante","sustentável",0],["Proteção Mágica","todas","","2 a 10 PMs por turno","curto","sustentável",1],["Proteção Mágica Superior","Branca","","1 a 5 PMs por turno","curto","sustentável",0],["Proteção Contra a Tormenta","Branca, Elemental (fogo) ou Negra","","2 PMs","curto","sustentável",0],["Proteção Superior Contra a Tormenta","Branca","","4 PMs","curto","sustentável",0],["Raio Desintegrador","Elemental (ar) ou Negra","","5 a 25 PMs (veja adiante)","toque ou longo","instantânea",0],["Raio Espiritual","Elemental (espírito)","","10 PMs","longo","instantânea",0],["Recuperação","Branca","","5 PMs, além de 1d PMs da vítima (veja adiante)","toque","instantânea",0],["Recuperação Natural","Branca","","5 PMs","toque","instantânea",0],["Reflexos","Branca ou Negra","","2 PMs","pessoal","sustentável",0],["A Resistência de Helena","Branca ou Elemental (terra)","Clericato","2 PMs por turno","toque","sustentável",0],["Ressurreição","Branca","Clericato","1 PM permanente","toque","instantânea",0],["A Retribuição de Wynna","Branca","","4 PMs por turno","pessoal","sustentável",0],["A Rocha Cadente de Vectorius","Elemental (ar ou terra)","","5 PMs","curto","instantânea",0],["Roubo de Magia","Negra","","0 (veja adiante)","toque","enquanto o toque durar (veja adiante)",0],["Roubo de Vida","Negra","Paladino","1 PM por turno (veja adiante)","toque","enquanto o toque durar",0],["Sacrifício do Herói","Branca","Paladino","0","pessoal","1d+2 turnos",0],["Sacrifício de Marah","Branca","","10 PMs","curto","instantânea",0],["Sanidade","Branca","","1 PM","toque","uma hora",0],["Sentidos Especiais","Branca ou Elemental (ar)","","2 PMs","pessoal","sustentável",0],["A Seta Infalível de Talude","Branca ou Elemental (fogo)","","0","curto","instantânea",0],["Silêncio","Branca ou Elemental (ar)","","2 a 10 PMs","curto","permanente",0],["O Soco de Arsenal","Elemental (todas)","","2 PMs","curto","instantânea",0],["Socos Explosivos","Elemental (fogo)","","1 PM por rodada","curto","sustentável",0],["Sono","Elemental (espírito)","","3 PMs ou mais por criatura (veja adiante)","longo","veja adiante",0],["Teia de Megalokk","Negra","","2 PMs por criatura","curto","sustentável",0],["Teleportação","Branca, Elemental (ar) ou Negra","","2 PMs por criatura ou 50kg de carga","veja adiante","instantânea",0],["A Teleportação Aprimorada de Vectorius","Branca, Elemental (ar) ou Negra","","3 PMs por criatura ou 50kg de carga","veja adiante","instantânea",0],["Teleportação Planar","Branca, Elemental (ar) ou Negra","","5 PMs por criatura ou 50kg de carga","veja adiante","instantânea",0],["Tempestade Explosiva","Elemental (fogo)","","60 PMs","longo","instantânea",0],["Terremoto","Elemental (fogo ou terra)","","4 a 40 PMs","longo","instantânea",0],["Terreno Escorregadio de Neo","Elemental (água ou terra)","","1 PM ou mais","longo","sustentável",0],["Toque de Beluhga","Elemental (água)","Animais, Código de Honra (veja adiante)","2 a 10 PMs","pessoal","instantânea",0],["Toque do Unicórnio","Branca","Animais, Código de Honra (veja adiante)","4 PMs","longo","sustentável",0],["Trancar","Branca","","2 PMs","toque","permanente",0],["Transformação","Branca, Elemental (água ou terra) ou Negra","","5 a 40 a PMs","toque","permanente",0],["Transformação em Orc","Branca, Elemental (água ou terra) ou Negra","","10 PMs","toque","permanente",0],["Transformação em Outro","Branca, Elemental (água ou terra) ou Negra","","5 PMs","toque","permanente",0],["Transformação em Pudim de Ameixa","Branca, Elemental (água ou terra) ou Negra","","5 PMs","toque","permanente",0],["Transporte","todas","","2 a 10 PMs","curto","sustentável",0],["Tropas de Ragnar","Elemental (fogo ou terra) ou Negra","","2 a 20 PMs","longo","sustentável",0],["Túnel","Elemental (terra)","","2 PMs ou mais (veja adiante)","toque","permanente",0],["Vazio","Elemental (espírito)","","20 PMs","toque","permanente",0],["Vento Espiritual","Elemental (espírito)","","5 PMs por turno","pessoal","sustentável",0],["Verter Água de Pedra","Elemental (água ou terra)","","2 PMs","toque","instantânea",0],["Vingança de Glórienn","Negra","","10 PMs","curto","instantânea",0],["Visão do Passado Recente","Branca","","1 PM ou mais","pessoal","instantânea",0],["Visão do Passado Remoto","Branca","","2 PMs ou mais","pessoal","instantânea",0],["Voo","Elemental (ar)","","2 a 10 PMs","curto","instantânea",0]];
+</script>
+<script>
+{
+/* ============ CATÁLOGO — números do Manual 3D&T Alpha Revisado; textos resumidos ============
+   [id, nome, custo, nível máx., marca, resumo, opções?]  opções: [nome, custo, resumo] */
+const V=[
+['acel','Aceleração',1,1,'','+1 em H só para perseguição, fuga e esquiva, e um movimento extra por turno. Em combate gasta 1 PM e dura até o fim da luta. Não acumula com Teleporte.'],
+['adapt','Adaptador',1,1,'','Muda o tipo de dano da sua Força ou do seu PdF sem nenhuma penalidade.'],
+['aliado','Aliado',1,9,'','Um companheiro que você controla, feito com a escala abaixo da sua (Novato → Pessoa Comum de 4 pontos). Cada nível a mais dá +1 ponto a ele. Aliados não ganham PE.'],
+['alquim','Alquimista',1,1,'','Gaste uma rodada desenhando um diagrama: na rodada seguinte uma magia ou vantagem custa metade dos PMs (arredonde para cima). Sofrer dano interrompe.'],
+['apinof','Aparência Inofensiva',1,1,'','Você ganha uma ação extra antes do primeiro turno de combate (não engana quem já viu você lutar). +1 em Lábia e Sedução, −2 em Interrogatório e Intimidação. Incompatível com Monstruoso.'],
+['arcano','Arcano',4,1,'magia','Vale como Magia Branca, Magia Elemental e Magia Negra ao mesmo tempo.'],
+['areabat','Área de Batalha',2,1,'','Leva até H criaturas ao alcance do seu PdF para outra dimensão. 2 PMs para ativar e 2 PMs por turno, por até H turnos. Escolha: H+1 e A+2 com Ataques Especiais sem custo; F+2 e A+2; ou magias pela metade dos PMs.'],
+['arena','Arena',1,1,'','H+2 em combate no terreno escolhido: água, céu, cidades, ermos, subterrâneo ou um lugar específico.'],
+['atesp','Ataque Especial',1,10,'atesp','Gaste 1 PM para ter F+2 ou PdF+2 (escolha na compra) num ataque. Modificadores mudam o custo (mínimo 1 ponto e 1 PM). Níveis II em diante (C+4, C+6…, custam +1 ponto cada) só com pontos ganhos em jogo.'],
+['atmult','Ataque Múltiplo',1,1,'','Vários golpes com Força na mesma rodada, até H golpes, gastando 1 PM por golpe (inclusive o primeiro). Cada FA é comparada separadamente.'],
+['bfama','Boa Fama',1,1,'','Você é conhecido e respeitado, mas difícil de passar despercebido. +1 em Lábia e Sedução, −2 em Interrogatório e Intimidação.'],
+['cleric','Clericato',1,1,'cler','Você serve a uma divindade. Sozinho não lança magias, mas libera as magias divinas para quem tem uma escola de magia. Conjuradores começam com +3 magias extras, escolhidas pelo mestre.'],
+['deflex','Deflexão',1,1,'','Gaste 2 PMs para dobrar sua H na FD contra um ataque de PdF. É uma esquiva: até H vezes por rodada.'],
+['elem','Elementalista',1,5,'','Escolha um elemento (água, ar, fogo, terra ou espírito): magias dele custam metade dos PMs. Compre uma vez por elemento. Só para Magia Elemental.'],
+['enext','Energia Extra',0,1,'','Gaste 2 PMs e um turno inteiro para recuperar todos os seus PVs. Não cura veneno nem doença.',[['só Perto da Morte',1,'Só pode ser usada quando você está Perto da Morte.'],['a qualquer momento',2,'Pode ser usada quando quiser.']]],
+['envital','Energia Vital',2,1,'','Você pode pagar PMs com PVs (2 PVs valem 1 PM), para magias e vantagens.'],
+['famil','Familiar',1,1,'','Um animal mágico (camaleão, corvo, gato, cão/lobo, macaco, sapo ou serpente) que se une ao mago: os dois somam as melhores características e vantagens. Só para quem usa magia. O mestre pode exigir 10 PE em vez de pontos.'],
+['formalt','Forma Alternativa',2,9,'','Outra forma feita com os mesmos pontos e outras características e vantagens (desvantagens, perícias e magias continuam iguais). Trocar leva um movimento.'],
+['genial','Genialidade',1,1,'','H+2 ao usar perícias que possui e em testes de H para perícias que não possui. Permite feitos acima da tecnologia do mundo.'],
+['imortal','Imortal',0,1,'','Você sempre volta da morte, mas não ganha PE na aventura em que morreu.',[['volta na aventura seguinte',1,'Leva dias, semanas ou meses para voltar.'],['volta após o perigo',2,'Volta logo depois do combate ou do perigo.']]],
+['inimigo','Inimigo',1,5,'','H+2 em combate e em perícias contra um tipo de criatura: humanos, semi-humanos, humanoides, youkai ou construtos. Um tipo por nível.'],
+['invis','Invisibilidade',2,1,'','Fica invisível por 1 PM por turno. Contra você: H−1 corpo a corpo e H−3 à distância e em esquivas.'],
+['ligacao','Ligação Natural',1,1,'','Exige um Aliado. Vocês se comunicam pela mente, ele usa suas vantagens de combate quando comandado, e o dano que ele sofre também fere você.'],
+['mbranca','Magia Branca',2,1,'magia','Escola de magia sagrada: cura, proteção e alguns ataques.'],
+['melem','Magia Elemental',2,1,'magia','Escola dos elementos (água, ar, fogo, terra) e do espírito, que afeta a mente.'],
+['mnegra','Magia Negra',2,1,'magia','Escola da necromancia e demonologia: morte, doença, veneno e maldição.'],
+['mirres','Magia Irresistível',0,1,'','É mais difícil resistir às suas magias.',[['1 ponto',1,'A vítima sofre −1 no teste de Resistência.'],['2 pontos',2,'A vítima sofre −2 no teste de Resistência.'],['3 pontos',3,'A vítima sofre −3 no teste de Resistência.']]],
+['melast','Membros Elásticos',1,1,'','Ataca corpo a corpo à distância (alcance de PdF), sempre como ataque de Força.'],
+['mextra','Membros Extras',2,9,'','Cada membro dá um ataque extra por rodada (FA = F+1d ou PdF+1d, sem H) ou FD+1 para bloquear. Você sofre os efeitos de Monstruoso e Modelo Especial, sem ganhar pontos.'],
+['memexp','Memória Expandida',2,1,'','Memória perfeita. Copia uma perícia que vê alguém usar (uma de cada vez) e aprende magias sem teste.'],
+['mentor','Mentor',1,1,'ment','Um mestre que ainda aconselha você. Conjuradores começam com +3 magias extras, escolhidas pelo mestre.'],
+['paladino','Paladino',1,1,'pal','+1 em testes de R. Lança Cura Mágica e Detecção do Mal sem vantagem mágica. Segue os Códigos dos Heróis e da Honestidade (sem ganhar pontos) e nunca pode ter Magia Negra.'],
+['paral','Paralisia',1,1,'','Gaste 2 PMs ou mais e ataque: se vencer a FD, o alvo testa R ou fica paralisado (2 turnos com 2 PMs, +1 turno por PM extra). Qualquer dano cancela.'],
+['parceiro','Parceiro',1,5,'','Exige um Aliado, que também precisa ter esta vantagem. Juntos agem como um só lutador, usando as melhores características e vantagens de cada um.'],
+['patrono','Patrono',1,1,'patr','Uma organização ou pessoa poderosa ajuda você; 1 PM para pedir ajuda. Exige lealdade. Conjuradores começam com +3 magias extras.'],
+['poculto','Poder Oculto',1,1,'','Só em perigo: 2 PMs e 1 turno parado para cada +1 numa característica (até +5 no total). Dura até o fim do combate.'],
+['pmext','Pontos de Magia Extras',1,9,'pm','Cada nível dá PMs como se sua R fosse 2 pontos maior (+10 PMs).'],
+['pvext','Pontos de Vida Extras',1,9,'pv','Cada nível dá PVs como se sua R fosse 2 pontos maior (+10 PVs).'],
+['possess','Possessão',2,1,'','Possui o corpo de um ser inteligente desacordado. Custa PMs iguais à R da vítima, de novo a cada hora. Não funciona se a R dela for maior que sua H.'],
+['reflex','Reflexão',2,1,'','Como Deflexão (2 PMs, H dobrada contra PdF). Se bloquear todo o dano, devolve o ataque com a mesma FA.'],
+['regen','Regeneração',3,1,'','Recupera 1 PV por turno e tem Testes de Morte mais brandos. Só morre de vez com dano de 10× seus PVs atuais numa rodada.'],
+['resmag','Resistência à Magia',1,1,'','+2 nos testes de Resistência contra magias (não reduz dano).'],
+['riqueza','Riqueza',2,1,'','Dinheiro não é problema; 1 PM para fazer a riqueza resolver algo. Começa com 1d×100.000.000 Moedas. Não compra vantagens.'],
+['sentesp','Sentidos Especiais',0,1,'','Audição, Faro ou Visão Aguçada, Infravisão, Radar, Ver o Invisível, Visão de Raio X.',[['três sentidos',1,'Escolha três sentidos da lista.'],['todos os sentidos',2,'Tem todos os sentidos da lista.']]],
+['separ','Separação',2,1,'','4 PMs por cópia de si mesmo (até R cópias). As cópias têm −1 em todas as características.'],
+['telep','Telepatia',1,1,'','2 PMs por uso: ler pensamentos (H+2 em perícias sociais), analisar poder de combate, revelar tesouro ou prever movimentos (+1 em iniciativa e esquiva).'],
+['telept','Teleporte',2,1,'','1 PM: some e reaparece a até 10×H metros. Lugar fora da vista exige teste de H. +2 em esquivas.'],
+['tirocarg','Tiro Carregável',1,1,'','2 PMs e um turno concentrado: o próximo disparo usa PdF dobrado.'],
+['tiromult','Tiro Múltiplo',2,1,'','Até H disparos de PdF por rodada, 1 PM cada (inclusive o primeiro).'],
+['toque','Toque de Energia',1,5,'','Descarga com FA = A + 1d + PMs gastos (até A PMs) contra tudo ao alcance corpo a corpo. Um tipo de energia por nível.'],
+['torcida','Torcida',1,1,'','Com público a seu favor: H+1 para você e H−1 para o oponente, se ele falhar num teste de R.'],
+['voo','Voo',2,1,'','Pode voar. Velocidade depende da H: 10 m/s com H1, 20 m/s com H2, 40 m/s com H3, dobrando a cada ponto acima.'],
+['xama','Xamã',1,1,'','Interage e luta com espíritos e incorpóreos, e vê o invisível.']];
+const ATMODS=[['Amplo',2,'+2 PMs; só PdF; atinge todos no alcance (inclusive aliados).'],['Lento',-1,'Só PdF; o alvo ganha H+2 para esquivar.'],['Paralisante',1,'Em vez de dano, funciona como Paralisia.'],['Penetrante',1,'+1 PM; alvo com A−1 na FD.'],['Perigoso',2,'+2 PMs; crítico com 5 ou 6.'],['Perto da Morte',-2,'−1 PM; só pode usar Perto da Morte.'],['Poderoso',2,'+2 PMs; crítico triplica F ou PdF.'],['Preciso',1,'Alvo com H−1 na FD.'],['Teleguiado',1,'Só PdF; alvo com H−1 para esquivar.']];
+const INSANO=[
+['Cleptomaníaco',-1,'Rouba coisas que acha interessantes. Para resistir à chance de roubar, teste de R. Nunca devolve o que pegou.'],
+['Compulsivo',-1,'Precisa repetir um hábito (1d minutos) pelo menos uma vez por hora. Passada uma hora, teste de R por turno ou larga tudo, até a luta, para satisfazê-lo. Não pode ser algo que se faça lutando.'],
+['Demente',-1,'Mesmas regras de Inculto: não lê, não escreve e não consegue se comunicar com outras pessoas.'],
+['Depressivo',-2,'Pode perder a vontade de viver de repente. Mesmas regras de Assombrado.'],
+['Distraído',0,'−1 extra em qualquer teste de algo que você não quer muito fazer.'],
+['Dupla Personalidade',0,'Uma segunda ficha com os mesmos pontos e tudo diferente, até aparência e poderes. A cada hora ou em perigo, 4 a 6 no dado troca a personalidade. Uma não lembra o que a outra fez.'],
+['Fantasia',-1,'Acredita ser quem não é ou poder o que não pode, e anuncia isso a todo mundo.'],
+['Fobia (coisa incomum)',-1,'Medo de algo que aparece cerca de 25% do tempo (altura, insetos, água, sangue…). Exposto a isso, teste de R ou foge apavorado (efeito de Pânico).'],
+['Fobia (coisa comum)',-2,'Medo de algo que aparece cerca de 50% do tempo (escuridão, lugares fechados, animais…). Teste de R ou foge apavorado.'],
+['Fobia (quase sempre)',-3,'Medo de algo presente quase o tempo todo (pessoas, veículos, barulho, vento, música…). Teste de R ou foge apavorado.'],
+['Fúria',-1,'Igual à desvantagem Fúria.'],
+['Histérico',-2,'Ri ou chora sem motivo. Mesmas regras de Assombrado.'],
+['Homicida',-2,'Precisa matar um humano, semi-humano ou humanoide a cada 1d dias. Vencido o prazo, teste de R por hora ou ataca a primeira pessoa que encontrar. Não recomendado para jogadores.'],
+['Megalomaníaco',-1,'Acha-se invencível e destinado à grandeza: nunca recusa desafio, nunca se rende, nunca foge, luta até a morte.'],
+['Mentiroso',-1,'Nunca diz a verdade. Com um teste de R, feito em segredo pelo mestre, consegue dizer algo verdadeiro aos amigos.'],
+['Obsessivo',-1,'Igual à desvantagem Devoção.'],
+['Paranoico',-1,'Não confia em ninguém e recusa qualquer ajuda, até cura. Sempre descansa como em lugar inadequado (recupera só R em PVs e PMs).'],
+['Sonâmbulo',0,'Ao dormir, 4 a 6 no dado: anda dormindo. Não luta, e acorda se sofrer dano.'],
+['Suicida',0,'Não liga para a própria vida e procura riscos desnecessários (mas não se mata).']];
+const CODIGOS=[['1ª Lei de Asimov',-1,'Nunca causar mal a um ser humano, nem deixar que sofra mal por omissão.'],['2ª Lei de Asimov',-1,'Sempre obedecer ordens de humanos, exceto se violarem outro Código seu.'],['da Arena',-1,'Nunca lutar em dois tipos de terreno escolhidos.'],['do Caçador',-1,'Nunca matar filhotes ou fêmeas grávidas, nunca abandonar a caça abatida, sempre enfrentar a criatura mais perigosa à vista.'],['do Cavalheiro',-1,'Nunca atacar mulheres ou fêmeas, nem deixar os companheiros fazerem isso; sempre atender um pedido de ajuda delas. +1 em Sedução.'],['do Combate',-1,'Nunca atacar oponente indefeso ou em desvantagem numérica.'],['da Derrota',-1,'Nunca ser capturado com vida nem aceitar a derrota.'],['da Gratidão',-1,'Quem salva sua vida (ou de alguém querido) ganha seus serviços até você retribuir.'],['dos Heróis',-1,'Sempre cumprir a palavra, proteger os mais fracos e nunca recusar um pedido de ajuda.'],['da Honestidade',-1,'Nunca roubar, trapacear, mentir ou desobedecer a lei, nem deixar os companheiros fazerem isso. −2 em Manipulação.'],['da Redenção',-1,'Nunca atacar sem provocação, sempre aceitar rendição e poupar quem chegar a 0 PVs.']];
+const D=[
+['ambesp','Ambiente Especial',-1,1,'','Longe do seu ambiente por mais de R dias, perde 1 F e 1 R por dia (até virar pessoa comum). Recupera com 24 horas no ambiente ou 1 PE. +2 em Sobrevivência nele.'],
+['assomb','Assombrado',-2,1,'','No início de cada combate, 4 a 6 no dado: −1 em todas as características até o fantasma ir embora, e magias custam o dobro de PMs.'],
+['bateria','Bateria',-1,1,'','Energia para 2 horas por ponto de R. Depois perde 1 F e 1 R por hora e desliga por 1d horas ao zerar as duas.'],
+['codhon','Código de Honra',0,1,'cod','Cada violação custa −1 PE no fim da aventura. Até 4 códigos (−4 pontos).',CODIGOS],
+['defis','Deficiência Física',0,1,'','Limitações físicas; algumas não dão pontos.',[['Audição Ruim',0,'H−1 para notar inimigos escondidos.'],['Cego',-2,'H−1 em ataques corpo a corpo, H−3 à distância e em esquivas. Para quem não depende da visão (Radar etc.) vale só −1.'],['Mudo',-1,'Testes sociais sempre difíceis; conjurador mudo não lança magias.'],['Sem Faro',0,'Não sente cheiro nem gosto.'],['Surdo',-1,'H−1 para notar inimigos escondidos; anula Audição Aguçada e Radar.'],['Visão Ruim',0,'H−1 em ataques à distância, esquivas e para notar inimigos.']]],
+['depend','Dependência',-2,1,'','Precisa de algo raro ou criminoso todo dia, ou perde 1 R por dia até morrer. Mais indicada para vilões.'],
+['devocao','Devoção',-1,1,'','Dedicado a uma missão: em qualquer coisa fora dela, −1 em todas as características.'],
+['fetiche','Fetiche',-1,1,'','Precisa de um objeto para fazer magia. Ao sofrer dano, teste de H ou o derruba. Com objeto improvisado, magias custam o dobro de PMs.'],
+['furia','Fúria',-1,1,'','Ao sofrer dano ou se irritar, teste de R ou entra em frenesi (sem esquiva, magia ou PMs) até a luta acabar. Depois, −1 em tudo por 1 hora.'],
+['inculto','Inculto',-1,1,'','Não lê e não se comunica com outras pessoas (só com Aliado, Mentor etc.). −3 em perícias, exceto Animais, Esporte e Sobrevivência.'],
+['insano','Insano',0,1,'ins','Depois de dois minutos de conversa ninguém confia em você (só Mentor, Patrono, Aliado, Protegido…). −2 em Manipulação. Qualquer forma pode ser vencida por um instante com teste de R−3 (ou o teste indicado), só em situação extrema e com permissão do mestre. As formas de 0 ponto existem para insanidades ganhas durante a campanha.',INSANO],
+['interf','Interferência',0,1,'','Bloqueia rádio num raio de 10 m por PV atual; Adaptador, Memória Expandida e Sentidos Especiais não funcionam na área.'],
+['interfm','Interferência Mágica',0,1,'','Magias lançadas a até 10 m de você falham com 1 ou 2 no dado (o conjurador pode pagar 1 PM extra para evitar).'],
+['mafama','Má Fama',-1,1,'','Sempre sob suspeita. +1 em Interrogatório e Intimidação, −1 em Lábia e Sedução.'],
+['maldic','Maldição',0,1,'','Uma sina que volta todos os dias; o mestre define o efeito.',[['Suave',-1,'Irritante ou constrangedora, sem penalidade.'],['Grave',-2,'Coloca sua vida em risco.']]],
+['modesp','Modelo Especial',-1,1,'','Corpo fora do padrão: só usa roupas, armas e veículos feitos para você (ou para sua raça).'],
+['monstr','Monstruoso',-1,1,'','Aparência assustadora. +1 em Interrogatório e Intimidação, −2 em Lábia e Sedução. Incompatível com Aparência Inofensiva.'],
+['munlim','Munição Limitada',-1,1,'','Seu PdF tem 3× PdF tiros; depois precisa comprar ou fazer mais.'],
+['podverg','Poder Vergonhoso',0,1,'','Algo estranho acontece sempre que você usa magia ou vantagem que gasta PMs.',[['Agradável',-1,'Os alvos ganham A+1 e R+1 contra seus poderes.'],['Constrangedor',-1,'Suas magias e poderes têm FA−1.'],['Exagerado',-1,'Os alvos ganham R+1 nos testes e nas esquivas contra suas magias.'],['Hentai',0,'Efeito cômico, sem penalidade em regras.']]],
+['podving','Poder Vingativo',-1,1,'','Sofre 1 ponto de dano cada vez que usa magia ou vantagem que gasta PMs.'],
+['pfraco','Ponto Fraco',-1,1,'','Quem conhece seu ponto fraco (viu você lutar e passou num teste de H) ganha H+1 contra você.'],
+['proteg','Protegido Indefeso',-1,5,'','Alguém que você precisa proteger. H−1 enquanto ele estiver em perigo (acumula); se ele morrer, −1 em H para sempre.'],
+['restr','Restrição de Poder',0,1,'','Numa condição escolhida, magias e vantagens custam o dobro de PMs.',[['Incomum',-1,'A condição acontece cerca de 25% do tempo.'],['Comum',-2,'Acontece quase todo dia, uns 50% do tempo.'],['Muito comum',-3,'Acontece quase o tempo todo.']]]];
+/* raças: [id, nome, custo, grupo, resumo, bônus {F,H,R,A,P}, aptidões em vantagens {id:custo}, aptidões em perícias {nome:custo}, vantagens recebidas, conf] */
+const R=[
+['humano','Humano',0,'Humanos','Sem vantagem única: é o padrão.',{},{},{},[]],
+['anao','Anão',1,'Semi-humanos','Infravisão, Resistência à Magia, +1 em testes de R, H+1 contra orcs, goblinoides e trolls.',{},{},{},[]],
+['elfo','Elfo',2,'Semi-humanos','H+1, Visão Aguçada, FA+1 com espada e arco. Aptidão: Magia Elemental por 1 ponto.',{H:1},{melem:1},{},[]],
+['elfonegro','Elfo Negro',2,'Semi-humanos','H+1, Infravisão, Resistência à Magia, Magia Branca ou Negra grátis. À luz do dia: −1 em tudo e magias pelo dobro de PMs.',{H:1},{},{},['magia']],
+['gnomo','Gnomo',2,'Semi-humanos','H+1, Genialidade, Faro Aguçado, lança Pequenos Desejos sem vantagem mágica, Modelo Especial.',{H:1},{},{},[]],
+['halfling','Halfling',1,'Semi-humanos','H+1, PdF+1, Modelo Especial. Aptidão: perícia Crime por 1 ponto.',{H:1,P:1},{},{Crime:1},[]],
+['meioelfo','Meio-Elfo',0,'Semi-humanos','Visão Aguçada. Aptidão: perícias Arte e Manipulação por 1 ponto cada.',{},{},{Arte:1,'Manipulação':1},[]],
+['meioorc','Meio-Orc',0,'Semi-humanos','F+1, Infravisão, Má Fama. Não pode ter Genialidade nem Memória Expandida.',{F:1},{},{},[]],
+['alien','Alien',2,'Humanoides','+1 numa característica à escolha (use o campo de bônus), Armadura Extra contra uma energia, uma vantagem de 1 ponto grátis (ou uma de 2 por 1), Inculto.',{},{},{},[]],
+['anfibio','Anfíbio',0,'Humanoides','R+1, respira e nada na água, Radar debaixo d’água, Ambiente Especial (água), Vulnerabilidade: Fogo.',{R:1},{},{},[]],
+['centauro','Centauro',1,'Humanoides','F+1, H+1 só em corrida, fuga e perseguição, dois ataques com as patas (F+1d, sem H), Modelo Especial.',{F:1},{},{},[]],
+['goblin','Goblin',-1,'Humanoides','+1 em testes de R, Infravisão, Má Fama. Aptidão: Crime por 1 ponto. Magias Branca, Elemental e Negra custam 3 (Branca custa 2 com Clericato).',{},{mbranca:3,melem:3,mnegra:3},{Crime:1},[]],
+['kemono','Kemono',1,'Humanoides','H+1 e dois sentidos entre Audição, Visão e Faro Aguçados.',{H:1},{},{},[]],
+['meiodragao','Meio-Dragão',4,'Humanoides','Arcano e Invulnerabilidade ao elemento do pai dragão.',{},{},{},['arcano']],
+['minotauro','Minotauro',0,'Humanoides','F+2, R+1, nunca se perde em labirintos, Código de Honra do Combate, Má Fama, medo de altura.',{F:2,R:1},{},{},[]],
+['ogre','Ogre',2,'Humanoides','F+3, R+3, Modelo Especial, Inculto, Má Fama, Monstruoso. Não pode ter Genialidade, Memória Expandida nem magia.',{F:3,R:3},{},{},[]],
+['troglodita','Troglodita',2,'Humanoides','F+1, A+1, Infravisão, camuflagem (Furtividade), Ataque Pestilento, Monstruoso, Vulnerabilidade: Frio.',{F:1,A:1},{},{},[]],
+['anjo','Anjo',2,'Youkai','Boa Fama, Infravisão, Visão Aguçada, Ver o Invisível, Invulnerabilidade a Elétrico e Sônico, Teleportação Planar, Maldição (banido ao morrer fora do seu plano), Vulnerabilidade: Fogo. Aptidão: Voo e Magia Branca por 1 ponto.',{},{voo:1,mbranca:1},{},[]],
+['demonio','Demônio',1,'Youkai','Infravisão, Faro Aguçado, Ver o Invisível, Invulnerabilidade: Fogo, Teleportação Planar, Má Fama, Maldição, Vulnerabilidade a Elétrico e Sônico. Aptidão: Voo e Magia Negra por 1 ponto.',{},{voo:1,mnegra:1},{},[]],
+['fada','Fada',3,'Youkai','H+1, Aparência Inofensiva, Voo, Magia Branca ou Negra e Magia Elemental grátis, Modelo Especial, Vulnerabilidade: Magia. Não pode ter Resistência à Magia.',{H:1},{},{},['magia']],
+['licantropo','Licantropo',0,'Youkai','Como fera: F+1, A+1 e Monstruoso (use o campo de bônus). Vulnerável a magia e prata; a transformação não é controlada.',{},{},{},[]],
+['meioabissal','Meio-Abissal',2,'Youkai','Infravisão, Faro Aguçado, Ver o Invisível, Armadura Extra: Fogo, Vulnerabilidade a Elétrico e Sônico. Aptidão: Voo e Magia Negra por 1 ponto.',{},{voo:1,mnegra:1},{},[]],
+['meiocelestial','Meio-Celestial',2,'Youkai','Infravisão, Visão Aguçada, Ver o Invisível, Armadura Extra a Elétrico e Sônico, Vulnerabilidade: Fogo. Aptidão: Voo e Magia Branca por 1 ponto.',{},{voo:1,mbranca:1},{},[]],
+['meiogenio','Meio-Gênio',4,'Youkai','Arcano, Armadura Extra ao elemento de origem, magias pedidas por outros custam metade, Código da Gratidão. Aptidão: Voo por 1 ponto.',{},{voo:1},{},['arcano']],
+['androide','Androide',1,'Construtos','Construto com aparência humana (custa 0 se for obviamente robô). Construtos não comem nem dormem, são imunes a veneno, doença e magias mentais, só recuperam PVs com conserto (Máquinas) e não podem ter magia.',{},{},{},[]],
+['ciborgue','Ciborgue',0,'Construtos','Construto com partes vivas: recupera até metade dos PVs normalmente. Com cérebro orgânico custa −1 e é afetado como ser vivo.',{},{},{},[]],
+['golem','Golem',3,'Construtos','Armadura Extra contra magias de dano e mais imunidades, camuflagem de estátua, Monstruoso.',{},{},{},[]],
+['mecha','Mecha',0,'Construtos','Robô; aptidão para Forma Alternativa, Modelo Especial.',{},{},{},[]],
+['meiogolem','Meio-Golem',1,'Construtos','Recupera até metade dos PVs, cérebro orgânico, uma escola de magia grátis, uma insanidade de −1 obrigatória.',{},{},{},['magia']],
+['nanomorfo','Nanomorfo',3,'Construtos','Muda de forma, Adaptador, Membros Elásticos, +2 em testes de H com ferramentas, Regeneração. Aptidão: Separação por 1 ponto.',{},{separ:1},{},[]],
+['robo','Robô Positrônico',-2,'Construtos','Construto preso às Três Leis da Robótica (Código de Honra).',{},{},{},[]],
+['esqueleto','Esqueleto',0,'Mortos-vivos','Invulnerabilidade: Frio, Armadura Extra contra Corte e Perfuração, Devoção, Inculto, Monstruoso. Mortos-vivos são imunes a veneno, doença e magias mentais, têm Infravisão e são feridos por cura.',{},{},{},[]],
+['fantasma','Fantasma',5,'Mortos-vivos','Incorpóreo (só magia ou xamãs ferem), Imortal, lança Pânico, Devoção. Aptidão: Invisibilidade e Possessão por 1 ponto.',{},{invis:1,possess:1},{},[]],
+['mumia','Múmia',5,'Mortos-vivos','Armadura dobrada exceto contra fogo e magia, Podridão de Múmia, lança Pânico, Ambiente Especial (tumba).',{},{},{},[]],
+['vampiro','Vampiro',-1,'Mortos-vivos','Custo base −1; poderes (Forma de Névoa, formas animais, Imortal, Invulnerabilidade, Magia Negra por 1) e fraquezas (Monstruoso, Fobia, Vulnerabilidade: Químico) são comprados à parte.',{},{mnegra:1},{},[],1],
+['zumbi','Zumbi',-2,'Mortos-vivos','Dependência, H−2 em iniciativa e esquiva, Inculto e Monstruoso (estes dois podem ser recomprados).',{},{},{},[]]];
+const K=[['arqueiro','Arqueiro','Mestre do arco e da mira.'],['bardo','Bardo','Música, histórias e magia.'],['cavaleiro','Cavaleiro','Guerreiro montado e honrado.'],['clerigo','Clérigo','Servo de um deus.'],['druida','Druida','Guardião da natureza.'],['ladrao','Ladrão','Furtividade, fechaduras e golpes baixos.'],['mago','Mago','Estudioso da magia arcana.'],['monge','Monge','Artes marciais e disciplina.'],['ninja','Ninja','Espião e assassino silencioso.'],['samurai','Samurai','Guerreiro da espada e do código.']];
+const P=[['Animais',['Doma','Montaria','Tratamento','Treinamento','Veterinária']],
+['Arte',['Atuação','Falsificação','Fotografia','Instrumentos Musicais','Prestidigitação','Redação','Canto','Culinária','Dança','Desenho','Escultura']],
+['Ciência',['Astronomia','Biologia','Ciências Proibidas','Geografia','História','Meteorologia','Psicologia','Antropologia','Arqueologia','Criminalística']],
+['Crime',['Armadilhas','Arrombamento','Criptografia','Disfarce','Falsificação','Furtividade','Intimidação','Punga','Rastreio']],
+['Esporte',['Acrobacia','Alpinismo','Arquearia','Corrida','Jogos','Mergulho','Natação','Pilotagem','Arremesso','Artes Marciais']],
+['Idiomas',['Código Morse','Criptografia','Leitura Labial','Linguagem de Sinais','Inglês','Espanhol','Japonês']],
+['Investigação',['Armadilhas','Arrombamento','Criptografia','Disfarce','Falsificação','Furtividade','Interrogatório','Intimidação','Leitura Labial','Rastreio']],
+['Manipulação',['Hipnose','Interrogatório','Intimidação','Lábia','Sedução']],
+['Máquinas',['Armadilhas','Computação','Condução','Eletrônica','Engenharia','Mecânica','Pilotagem']],
+['Medicina',['Cirurgia','Diagnose','Primeiros Socorros','Psiquiatria','Veterinária']],
+['Sobrevivência',['Alpinismo','Armadilhas','Arquearia','Furtividade','Meteorologia','Navegação','Pesca','Rastreio']]];
+const SCALES=[{id:'comum',n:'Pessoa Comum',p:4,d:1,t:'Quase sem poder de combate. Não é para jogadores.'},{id:'novato',n:'Novato',p:5,d:3,t:'Começo de carreira; o típico para aventuras medievais.'},{id:'lutador',n:'Lutador',p:7,d:4,t:'Já tem experiência como aventureiro.'},{id:'campeao',n:'Campeão',p:10,d:5,t:'Muitas vitórias na carreira.'},{id:'lenda',n:'Lenda',p:12,d:6,t:'Entre os melhores do mundo; o máximo para um herói recém-criado.'}];
+const AT=[['F','Força','Dano corpo a corpo e esforço físico'],['H','Habilidade','A mais importante: agilidade, mira, esquiva, perícias'],['R','Resistência','Vigor e vontade; dá PVs e PMs (R×5)'],['A','Armadura','Proteção; soma com H na FD'],['P','Poder de Fogo','Dano à distância']];
+const CONDS=['Inconsciente','Muito fraco','Quase morto','Paralisado','Cego','Envenenado','Apavorado','Em Fúria','Caído','Invisível','Voando'];
+const INI=MAG.filter(m=>m[6]).map(m=>m[0]);
+/* para iniciantes */
+const REC=new Set(['acel','atesp','atmult','arena','bfama','deflex','enext','genial','mbranca','melem','mnegra','cleric','mentor','paladino','pvext','pmext','resmag','tirocarg','voo','telep','sentesp','paral','codhon','devocao','furia','mafama','monstr','inculto','fetiche','proteg','pfraco','insano']);
+const ADV=new Set(['areabat','possess','separ','formalt','famil','alquim','envital','parceiro','ligacao','memexp','mextra','toque','mirres','depend','interf','interfm','bateria','podverg','podving','ambesp']);
+const AVOID=['Homicida','Dupla Personalidade'];
+const MODELOS=[
+{id:'guerreiro',n:'Guerreiro',papel:'Tanque',t:'Fica na frente e aguenta os golpes para proteger o grupo.',attr:{F:1,H:2,R:1,A:1,P:0},vant:[['pvext','Pontos de Vida Extras']],desv:[['codhon','dos Heróis']],per:[]},
+{id:'arqueira',n:'Arqueira',papel:'Atacante',t:'Causa muito dano de longe, com um golpe especial.',attr:{F:0,H:2,R:1,A:0,P:2},vant:[['atesp','Ataque Especial','PdF — Flecha Certeira']],desv:[['codhon','do Combate']],per:[]},
+{id:'maga',n:'Maga',papel:'Dominante',t:'Usa magias dos elementos para atrapalhar os inimigos.',attr:{F:0,H:2,R:1,A:0,P:0},vant:[['melem','Magia Elemental'],['pmext','Pontos de Magia Extras']],desv:[['fetiche','Fetiche','cajado']],per:[]},
+{id:'clerigo',n:'Clérigo',papel:'Baluarte',t:'Cura e protege os companheiros.',attr:{F:0,H:2,R:1,A:1,P:0},vant:[['mbranca','Magia Branca'],['cleric','Clericato']],desv:[['codhon','dos Heróis'],['devocao','Devoção','servir ao seu deus']],per:[]},
+{id:'ladina',n:'Ladina',papel:'Especialista',t:'Entra em lugares trancados e desarma armadilhas.',attr:{F:1,H:2,R:1,A:0,P:1},vant:[],desv:[['insano','Cleptomaníaco']],per:[{n:'Crime',full:false,esp:['Furtividade','Arrombamento','Armadilhas']}]}];
+const RVER=2;
+
+const mk=(a,kind)=>a.map(x=>({id:x[0],n:x[1],c:x[2],max:x[3],tag:x[4],d:x[5],op:x[6]?x[6].map(o=>({n:o[0],c:o[1],d:o[2]})):null,conf:0,kind}));
+const DEFRULES=()=>({v:RVER,
+ vant:mk(V,'vant'),desv:mk(D,'desv'),
+ racas:R.map(x=>({id:x[0],n:x[1],c:x[2],g:x[3],d:x[4],mods:x[5],apt:x[6],aptPer:x[7],gr:x[8],conf:x[9]||0})),
+ kits:K.map(x=>({id:x[0],n:x[1],d:x[2],req:'',poderes:'',conf:1})),
+ pericias:P.map(x=>({n:x[0],esp:x[1]})),
+ magias:MAG.map(m=>({n:m[0],e:m[1],req:m[2],custo:m[3],a:m[4],du:m[5],ini:m[6],conf:0})),
+ scales:SCALES.map(s=>({...s})),
+ cfg:{pvR:5,pmR:5,pvLv:10,pmLv:10,pePt:10,custoPer:2,espPt:3,maxAt:5,maxDesv:6}});
+
+/* ============ ESTADO ============ */
+const KEY='fichaheroi.v1';
+let store={rules:null,chars:[]},ok=true;
+const ui={view:'home',cur:null,tab:'ficha',step:0};
+const undo=[];
+function migrateRules(old){const n=DEFRULES();if(!old)return n;
+ ['vant','desv','magias','racas'].forEach(k=>{(old[k]||[]).forEach(x=>{if(String(x.id||'').startsWith('u'))n[k].push(x)})});
+ (old.kits||[]).forEach(x=>{const i=n.kits.findIndex(k=>k.id===x.id);if(i>=0){if(x.req||x.poderes)n.kits[i]=x}else n.kits.push(x)});
+ return n}
+function load(){try{const s=localStorage.getItem(KEY);if(s)store=JSON.parse(s);}catch(e){ok=false}
+ if(!store.rules||store.rules.v!==RVER)store.rules=migrateRules(store.rules);
+ if(!Array.isArray(store.chars))store.chars=[];
+ store.chars=store.chars.map(fix);
+ if(!store.seeded){store.chars.push(sample());store.seeded=1}
+ save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));ok=true}catch(e){ok=false}banner()}
+function banner(){document.getElementById('banner').innerHTML=ok?'':'<div class="banner">Este navegador não está guardando as fichas. Use Exportar antes de fechar.</div>'}
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{if(!s)return'';const [y,m,d]=s.slice(0,10).split('-');return d+'/'+m+'/'+y.slice(2)};
+const nowStamp=()=>{const d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const sgn=n=>(n>0?'+':'')+n;
+const d6=()=>1+Math.floor(Math.random()*6);
+
+function blank(){return{id:uid(),nome:'Novo herói',jogador:'',raca:'',conceito:'',escala:'novato',retrato:'',
+ attr:{F:0,H:0,R:0,A:0,P:0},bon:{F:0,H:0,R:0,A:0,P:0},vant:[],desv:[],per:[],mag:[],kit:'',kitNota:'',
+ pe:[],extra:0,pv:null,pm:null,cond:[],inv:[],dinheiro:'',notas:'',criando:true,hist:[{t:nowStamp(),m:'Ficha criada'}]}}
+function sample(){const c=blank();Object.assign(c,{nome:'Kaori Tsubasa',jogador:'Exemplo',raca:'Humano',conceito:'Espadachim que caça demônios para vingar o vilarejo.',escala:'novato',criando:false,
+ attr:{F:1,H:2,R:1,A:1,P:0},
+ vant:[{k:'atesp',n:'Ataque Especial',c:1,lv:1,mods:[],nota:'Força — Corte Relâmpago'}],
+ desv:[{k:'codhon',n:'Código de Honra dos Heróis',op:'dos Heróis',c:-1,lv:1,nota:''}],
+ per:[{n:'Esporte',full:false,esp:['Acrobacia','Corrida']}],
+ pe:[{id:uid(),d:today(),q:6,m:'Aventura 1: emboscada na ponte'},{id:uid(),d:today(),q:7,m:'Aventura 2: o templo afundado'}],
+ inv:[{n:'Katana da família',q:1,nota:''},{n:'Poção de cura',q:2,nota:''}],dinheiro:'350 Moedas',
+ notas:'Ficha de exemplo: apague ou edite à vontade.',hist:[{t:nowStamp(),m:'Ficha de exemplo criada'}]});return c}
+function fix(c){const b=blank();const r={...b,...c};r.attr={...b.attr,...c.attr};r.bon={...b.bon,...c.bon};['vant','desv','per','mag','pe','cond','inv','hist'].forEach(k=>{if(!Array.isArray(r[k]))r[k]=[]});if(c.criando===undefined)r.criando=false;return r}
+
+const cur=()=>store.chars.find(c=>c.id===ui.cur);
+const RU=()=>store.rules;
+const raceOf=c=>RU().racas.find(x=>x.n===c.raca);
+const catOf=(kind,v)=>RU()[kind].find(x=>x.id===v.k);
+const tierCost=n=>{let s=0;for(let i=1;i<=n;i++)s+=i<=5?1:i<=10?2:i<=15?3:i<=20?5:10;return s};
+function costOf(c,kind,v){const cv=catOf(kind,v),r=raceOf(c);
+ if(v.k==='atesp'){const m=(v.mods||[]).reduce((s,n)=>s+((ATMODS.find(x=>x[0]===n)||[0,0])[1]),0);return Math.max(1,1+m)+Math.max(0,(v.lv||1)-1)}
+ let base=+v.c||0;
+ if(kind==='vant'&&r&&r.apt&&r.apt[v.k]!=null)base=r.apt[v.k];
+ if(kind==='vant'&&v.k==='mbranca'&&r&&r.id==='goblin'&&hasV(c,'cleric'))base=2;
+ const lv=cv&&cv.max>1&&!cv.op?(+v.lv||1):1;return base*lv}
+const hasV=(c,id)=>c.vant.some(v=>v.k===id);
+function schools(c){const s=new Set(),r=raceOf(c);c.vant.forEach(v=>{if(v.k==='mbranca')s.add('Branca');if(v.k==='melem')s.add('Elemental');if(v.k==='mnegra')s.add('Negra');if(v.k==='arcano'){s.add('Branca');s.add('Elemental');s.add('Negra')}});
+ if(r&&r.gr.includes('arcano')){s.add('Branca');s.add('Elemental');s.add('Negra')}
+ return s}
+function calc(c){const r=RU(),cfg=r.cfg,sc=r.scales.find(s=>s.id===c.escala)||r.scales[1],ra=raceOf(c);
+ const tot=k=>(+c.attr[k]||0)+((ra&&ra.mods[k])||0)+(+c.bon[k]||0);
+ const attrCost=AT.reduce((s,[k])=>s+tierCost(+c.attr[k]||0),0);
+ const vCost=c.vant.reduce((s,v)=>s+costOf(c,'vant',v),0);
+ const dRaw=-c.desv.reduce((s,v)=>s+costOf(c,'desv',v),0);
+ const lim=Math.min(sc.d,cfg.maxDesv);const dUse=Math.min(dRaw,lim);
+ const rCost=ra?+ra.c||0:0;
+ let pCost=0;c.per.forEach(p=>{if(p.full)pCost+=(ra&&ra.aptPer&&ra.aptPer[p.n]!=null)?ra.aptPer[p.n]:cfg.custoPer});
+ const espN=c.per.reduce((s,p)=>s+(p.full?0:(p.esp||[]).length),0);
+ const eCost=Math.ceil(espN/Math.max(1,cfg.espPt));
+ const peTot=c.pe.reduce((s,e)=>s+(+e.q||0),0);
+ const fromPE=Math.floor(Math.max(0,peTot)/Math.max(1,cfg.pePt));
+ const budget=sc.p+fromPE+(+c.extra||0)+dUse;
+ const spent=attrCost+vCost+rCost+pCost+eCost;
+ const lvTag=t=>c.vant.filter(v=>{const cv=catOf('vant',v);return cv&&cv.tag===t}).reduce((s,v)=>s+(+v.lv||1),0);
+ const Rt=tot('R');
+ const pvMax=(Rt<=0?1:Rt*cfg.pvR)+lvTag('pv')*cfg.pvLv, pmMax=(Rt<=0?1:Rt*cfg.pmR)+lvTag('pm')*cfg.pmLv;
+ const sch=schools(c);const grantsMagic=!!(ra&&ra.gr.includes('magia'));
+ const caster=sch.size>0||grantsMagic;
+ const extraMag=caster?3*(['cleric','mentor','patrono'].filter(id=>hasV(c,id)).length):0;
+ const warns=[];
+ if(spent>budget)warns.push(`Gastou ${spent-budget} ponto(s) a mais do que tem.`);
+ if(dRaw>lim)warns.push(`As desvantagens somam ${dRaw}, mas ${sc.n} só aproveita até ${lim}. O excesso não vira ponto.`);
+ if(c.criando)AT.forEach(([k,n])=>{if(tot(k)>cfg.maxAt)warns.push(`${n} ${tot(k)}: herói recém-criado não pode passar de ${cfg.maxAt}, nem com bônus de raça.`)});
+ const cods=c.desv.filter(v=>v.k==='codhon').length;if(cods>4)warns.push('No máximo 4 Códigos de Honra.');
+ if(hasV(c,'apinof')&&c.desv.some(v=>v.k==='monstr'))warns.push('Aparência Inofensiva e Monstruoso não podem ficar juntas.');
+ if((hasV(c,'ligacao')||hasV(c,'parceiro'))&&!hasV(c,'aliado'))warns.push('Ligação Natural e Parceiro exigem um Aliado.');
+ if(hasV(c,'paladino')&&hasV(c,'mnegra'))warns.push('Paladino nunca pode ter Magia Negra.');
+ if(ra&&['meioorc','ogre'].includes(ra.id)&&(hasV(c,'genial')||hasV(c,'memexp')))warns.push(`${ra.n} não pode ter Genialidade nem Memória Expandida.`);
+ if(ra&&ra.id==='ogre'&&sch.size)warns.push('Ogre não pode ter vantagens mágicas.');
+ if(ra&&ra.g==='Construtos'&&ra.id!=='meiogolem'&&sch.size)warns.push('Construtos não podem ter Magia Branca, Elemental ou Negra.');
+ if(hasV(c,'famil')&&!caster)warns.push('Familiar só serve para quem usa magia.');
+ const learned=c.mag.filter(m=>!INI.includes(m.n)).length;
+ if(c.criando&&caster&&learned>extraMag)warns.push(`Na criação, além das 6 magias iniciais, você pode ter ${extraMag} magia(s) extra(s) (3 por Clericato, Mentor e Patrono). Tem ${learned}.`);
+ return{sc,ra,tot,attrCost,vCost,rCost,pCost,eCost,espN,dRaw,dUse,lim,peTot,fromPE,budget,spent,free:budget-spent,pvMax,pmMax,warns,caster,sch,extraMag,learned,peNext:cfg.pePt-(Math.max(0,peTot)%cfg.pePt),pdm:Math.min(Math.max(Rt,0),5)}}
+
+function log(c,m){c.hist.unshift({t:nowStamp(),m});if(c.hist.length>300)c.hist.length=300}
+function snap(){const c=cur();if(!c)return;undo.push({id:c.id,s:JSON.stringify(c)});if(undo.length>40)undo.shift()}
+function change(m,fn){const c=cur();snap();fn(c);if(m)log(c,m);save();render()}
+
+/* ============ RENDER ============ */
+const app=document.getElementById('app');
+function render(){document.getElementById('backBtn').hidden=ui.view==='home';
+ if(ui.view==='char'&&!cur())ui.view='home';
+ app.innerHTML=ui.view==='home'?home():charView()}
+const ini=c=>esc((c.nome||'?').trim()[0]||'?').toUpperCase();
+function home(){return `<div class="wrap"><div class="card" style="margin-top:24px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--pink)"><h2>Primeira vez no 3D&amp;T?</h2><p style="margin:0 0 12px">Toque em “Novo personagem”: o app guia a criação em 10 passos e oferece modelos prontos. Na mesa, a aba Sessão traz o resumo das regras.</p><div class="row"><button class="btn pri" data-act="new">Criar meu herói</button><button class="btn" data-act="howto">Como se joga</button></div></div><div class="hero-list">${store.chars.map(c=>{const k=calc(c);return `<button class="hc" data-act="open" data-id="${esc(c.id)}"><div class="por">${c.retrato?`<img alt="Retrato de ${esc(c.nome)}" src="${esc(c.retrato)}">`:ini(c)}</div><div>
+  <h3>${esc(c.nome)}</h3><div class="muted">${esc([c.raca,k.sc.n,c.criando?'em criação':''].filter(Boolean).join(' · '))}</div>
+  <div class="mini">${AT.map(([a])=>`<span class="chip" style="border-color:var(--${a})"><b>${k.tot(a)}</b>${a==='P'?'PdF':a}</span>`).join('')}</div>
+  <div class="mini"><span class="chip">PV ${c.pv??k.pvMax}/${k.pvMax}</span><span class="chip">PM ${c.pm??k.pmMax}/${k.pmMax}</span><span class="chip" style="${k.free<0?'color:var(--pink)':''}">${k.free} pt${Math.abs(k.free)===1?'':'s'} livre${Math.abs(k.free)===1?'':'s'}</span></div>
+ </div></button>`}).join('')}
+ <button class="newc" data-act="new"><span>+</span>Novo personagem (passo a passo)</button>
+ <button class="newc" data-act="import"><span>⇩</span>Importar ficha (arquivo ou código)</button></div></div>`}
+
+const TABS=[['passo','Passo a passo'],['ficha','Ficha'],['vant','Vantagens'],['per','Perícias'],['mag','Magias'],['itens','Itens e notas'],['evo','Evolução'],['sess','Sessão'],['exp','Exportar']];
+function charView(){const c=cur(),k=calc(c);
+ return `<section class="ch-head"><div class="wrap ch-in">
+  <button class="por" data-act="portrait" aria-label="Trocar retrato">${c.retrato?`<img alt="" src="${esc(c.retrato)}">`:ini(c)}</button>
+  <div><h1>${esc(c.nome)}</h1><div class="ch-sub">${esc([c.raca,k.sc.n,c.criando?'em criação':''].filter(Boolean).join(' · '))}</div></div>
+  <div class="ptsbox ${k.free<0?'bad':''}"><div class="n">${k.free}</div><small>ponto${Math.abs(k.free)===1?'':'s'} livre${Math.abs(k.free)===1?'':'s'}<br>de ${k.budget}</small></div>
+ </div></section>
+ <div class="wrap"><nav class="tabs noprint" role="tablist">${TABS.map(([id,n])=>`<button class="tab ${id==='passo'?'wz':''}" role="tab" aria-selected="${ui.tab===id}" data-act="tab" data-id="${id}">${n}</button>`).join('')}
+  <span class="sp"></span><button class="tab" data-act="undo" ${undo.some(u=>u.id===c.id)?'':'disabled'}>↶ Desfazer</button></nav>
+ <main class="pane">${(TABV[ui.tab]||TABV.ficha)(c,k)}</main></div>`}
+
+const warnBox=k=>k.warns.length?`<div class="warn">${k.warns.map(w=>`<p>⚠ ${esc(w)}</p>`).join('')}</div>`:'';
+const sel=(id,opts,v,extra='')=>`<select id="${id}" ${extra}>${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+const costTag=(n,suf='')=>`<span class="cost ${n<0?'neg':n===0?'zero':''}">${sgn(n)}${suf}</span>`;
+
+function cardWho(c){const r=RU();return `<div class="card"><h2>Quem é</h2><div class="fields">
+  <div><label for="f_nome">Nome</label><input id="f_nome" data-f="nome" value="${esc(c.nome)}"></div>
+  <div><label for="f_jog">Jogador</label><input id="f_jog" data-f="jogador" value="${esc(c.jogador)}"></div>
+  <div><label for="f_kit">Kit (outro livro)</label>${sel('f_kit',[['','— nenhum —'],...r.kits.map(x=>[x.n,x.n]),...(c.kit&&!r.kits.some(x=>x.n===c.kit)?[[c.kit,c.kit]]:[])],c.kit,'data-fs="kit"')}</div>
+ </div><div style="margin-top:12px"><label for="f_conc">Conceito</label><textarea id="f_conc" data-f="conceito" style="min-height:64px" placeholder="Ex.: sapo samurai, policial do espaço, maga fugida de um dragão…">${esc(c.conceito)}</textarea></div>${kitInfo(c)}</div>`}
+function cardScale(c){const r=RU();return `<div class="card"><h2>Pontuação</h2><div class="scl">${r.scales.map(s=>`<button class="scb" aria-pressed="${c.escala===s.id}" data-act="scale" data-id="${s.id}"><b>${esc(s.n)}</b>${s.p} pontos · desvantagens até −${Math.min(s.d,r.cfg.maxDesv)}<div class="muted">${esc(s.t||'')}</div></button>`).join('')}</div></div>`}
+function cardAttr(c,k){const ra=k.ra;return `<div class="card"><h2>Características <small>1 ponto cada até 5</small></h2>
+ ${AT.map(([a,n,d])=>{const rb=ra&&ra.mods[a];return `<div class="attr"><div class="ab" style="background:var(--${a})">${k.tot(a)}<small>${a==='P'?'PdF':a}</small></div>
+  <div class="an">${n} ${rb?`<span class="rb">${sgn(rb)} raça</span>`:''}<small>${d}</small></div>
+  <div class="step"><button class="ib" data-act="at" data-id="${a}" data-d="-1" aria-label="Diminuir ${n}">−</button><span class="v">${c.attr[a]}</span><button class="ib" data-act="at" data-id="${a}" data-d="1" aria-label="Aumentar ${n}">+</button>
+  <input class="bon" id="bon_${a}" type="number" data-bon="${a}" value="${c.bon[a]||0}" title="Bônus de item ou outra fonte (não custa pontos)" aria-label="Bônus em ${n}"></div></div>`}).join('')}
+ <p class="muted" style="margin:8px 0 0">O campo à direita é bônus de item mágico ou outra fonte: soma no total e não gasta pontos. Bônus de raça entram sozinhos. Acima de 5 (só com experiência) cada ponto custa mais: 6–10 = 2, 11–15 = 3, 16–20 = 5.</p></div>`}
+function cardCombat(c,k){return `<div class="card"><h2>Combate</h2><div class="derived">
+  <div class="dv"><b>${k.pvMax}</b><span>PVs máximos</span></div><div class="dv"><b>${k.pmMax}</b><span>PMs máximos</span></div>
+  <div class="dv"><b>${k.tot('F')+k.tot('H')}+1d</b><span>FA corpo a corpo (F+H)</span></div><div class="dv"><b>${k.tot('P')+k.tot('H')}+1d</b><span>FA à distância (PdF+H)</span></div>
+  <div class="dv"><b>${k.tot('A')+k.tot('H')}+1d</b><span>FD (A+H)</span></div><div class="dv"><b>≤ ${k.pdm}</b><span>PVs para Perto da Morte</span></div></div></div>`}
+function cardBudget(c,k){return `<div class="card"><h2>Pontos</h2><div class="bud">
+  <div><span>Escala ${esc(k.sc.n)}</span><span>${k.sc.p}</span></div>
+  <div><span>Experiência (${k.peTot} PE)</span><span>+${k.fromPE}</span></div>
+  <div><span>Desvantagens (até ${k.lim})</span><span>+${k.dUse}</span></div>
+  <div><span>Pontos extras do mestre</span><span>+${+c.extra||0}</span></div>
+  <div style="color:var(--blue)"><span>Total disponível</span><span>${k.budget}</span></div>
+  <div><span>Características</span><span>−${k.attrCost}</span></div>
+  <div><span>Raça${k.ra?' ('+esc(k.ra.n)+')':''}</span><span>${k.rCost>0?'−':k.rCost<0?'+':''}${Math.abs(k.rCost)}</span></div>
+  <div><span>Vantagens</span><span>−${k.vCost}</span></div>
+  <div><span>Perícias e especializações</span><span>−${k.pCost+k.eCost}</span></div>
+  <div style="color:${k.free<0?'var(--pink)':'var(--ink)'}"><span>Sobram</span><span>${k.free}</span></div></div></div>`}
+function cardRace(c,k){const r=RU(),ra=k.ra;const groups=[...new Set(r.racas.map(x=>x.g))];
+ return `<div class="card"><h2>Raça <small>vantagem única: só uma</small></h2>
+ <label for="f_raca">Escolha</label><select id="f_raca" data-fs="raca"><option value="">Humano (padrão, 0 pt)</option>${groups.map(g=>`<optgroup label="${esc(g)}">${r.racas.filter(x=>x.g===g&&x.id!=='humano').map(x=>`<option value="${esc(x.n)}" ${c.raca===x.n?'selected':''}>${esc(x.n)} (${sgn(x.c)} pt)</option>`).join('')}</optgroup>`).join('')}</select>
+ ${ra?`<div class="it" style="margin-top:12px"><div><h4>${esc(ra.n)} ${costTag(ra.c)}${ra.conf?'<span class="conf">conferir</span>':''}</h4><p>${esc(ra.d)}</p></div></div>`:''}
+ <p class="muted">O pacote da raça já está no custo: não pague pelas vantagens dela nem ganhe pontos pelas desvantagens dela.</p></div>`}
+
+function listItems(c,kind){const arr=c[kind];return arr.length?arr.map((v,i)=>{const cv=catOf(kind,v);const lvl=cv&&cv.max>1&&!cv.op;const cost=costOf(c,kind,v);
+ return `<div class="it"><div><h4>${esc(v.n)}${v.k==='atesp'?` ${['I','II','III','IV','V','VI','VII','VIII','IX','X'][(v.lv||1)-1]}`:''} ${costTag(kind==='desv'?cost:cost)}${cv&&cv.conf?'<span class="conf">conferir</span>':''}</h4>
+ <p>${esc(v.op?((cv&&cv.op||[]).find(o=>o.n===v.op)||{}).d||'':cv?cv.d:'')}</p>
+ ${v.k==='atesp'?`<div class="conds" style="margin-top:8px">${ATMODS.map(m=>`<button class="cond" aria-pressed="${(v.mods||[]).includes(m[0])}" data-act="mod" data-i="${i}" data-m="${esc(m[0])}" title="${esc(m[2])}">${esc(m[0])} ${sgn(m[1])}</button>`).join('')}</div>`:''}
+ <input id="n_${kind}_${i}" style="margin-top:8px;min-height:40px" placeholder="${v.k==='atesp'?'F ou PdF, nome do golpe…':'Detalhe: qual tipo, qual objeto, de quem…'}" data-li="${kind}" data-i="${i}" value="${esc(v.nota)}"></div>
+ <div class="itc">${lvl||v.k==='atesp'?`<button class="ib" data-act="lv" data-k="${kind}" data-i="${i}" data-d="-1" aria-label="Menos um nível">−</button><b>nv ${v.lv||1}</b><button class="ib" data-act="lv" data-k="${kind}" data-i="${i}" data-d="1" aria-label="Mais um nível">+</button>`:''}
+ <button class="ib" data-act="rm" data-k="${kind}" data-i="${i}" aria-label="Remover ${esc(v.n)}">×</button></div></div>`}).join(''):`<p class="muted">Nenhuma ainda.</p>`}
+function cardVant(c,k){const apt=k.ra&&Object.keys(k.ra.apt||{}).length?`<div class="ok">Aptidão de ${esc(k.ra.n)}: ${Object.entries(k.ra.apt).map(([id,v])=>{const x=RU().vant.find(y=>y.id===id);return esc((x?x.n:id)+' por '+v)}).join(', ')}.</div>`:'';
+ return `<div class="card"><h2>Vantagens <small>−${k.vCost} pts</small></h2>${apt}<div class="items">${listItems(c,'vant')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-act="pick" data-k="vant">+ Adicionar vantagem</button><button class="btn sm ghost" data-act="custom" data-k="vant">Criar própria</button></div></div>`}
+function cardDesv(c,k){return `<div class="card"><h2>Desvantagens <small>+${k.dUse} pts${k.dRaw>k.dUse?` (de ${k.dRaw})`:''}</small></h2><div class="items">${listItems(c,'desv')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-act="pick" data-k="desv">+ Adicionar desvantagem</button><button class="btn sm ghost" data-act="pickins">Ver formas de Insano</button><button class="btn sm ghost" data-act="custom" data-k="desv">Criar própria</button></div></div>`}
+function cardPer(c,k){const cfg=RU().cfg,ra=k.ra;return `<div class="ok">Perícia completa: ${cfg.custoPer} pontos (todas as especializações dela). Especializações avulsas: 1 ponto a cada ${cfg.espPt}, de qualquer perícia. Você tem ${k.espN} avulsa(s) = ${k.eCost} ponto(s).${ra&&Object.keys(ra.aptPer||{}).length?` Aptidão de ${esc(ra.n)}: ${esc(Object.keys(ra.aptPer).join(' e '))} completa por 1 ponto.`:''}</div>
+ <div class="items">${RU().pericias.map(p=>{const h=c.per.find(x=>x.n===p.n)||{full:false,esp:[]};const pc=(ra&&ra.aptPer&&ra.aptPer[p.n]!=null)?ra.aptPer[p.n]:cfg.custoPer;return `<div class="it"><div><h4>${esc(p.n)} ${h.full?'<span class="cost">completa</span>':''}</h4>
+ ${h.full?'<p>Tem todas as especializações desta perícia.</p>':`<div class="conds" style="margin-top:8px">${[...new Set([...p.esp,...h.esp])].map(e=>`<button class="cond" aria-pressed="${h.esp.includes(e)}" data-act="esp" data-p="${esc(p.n)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}<button class="cond" data-act="espnew" data-p="${esc(p.n)}">+ outra</button></div>`}</div>
+ <div class="itc"><button class="btn sm ${h.full?'blu':''}" data-act="perfull" data-p="${esc(p.n)}">${h.full?'Completa ✓':`Completa (${pc} pts)`}</button></div></div>`}).join('')}</div>`}
+function cardMag(c,k){const ra=k.ra;const schoolTxt=[...k.sch].join(', ');
+ const head=k.caster?`<div class="ok"><p>Escolas: ${esc(schoolTxt||'conforme a raça')}${ra&&ra.gr.includes('magia')?` (${esc(ra.n)} ganha uma escola de graça: anote qual)`:''}.</p><p>Todo conjurador já conhece as 6 magias iniciais: ${esc(INI.join(', '))}.</p><p>Na criação: +${k.extraMag} magia(s) extra(s) por Clericato, Mentor e Patrono (o mestre escolhe). Você tem ${k.learned}. Depois, cada magia nova custa 1 PE. Ninguém aprende nem lança magia com custo acima de H×5 PMs (${k.tot('H')*5}).</p></div>`
+  :`<div class="warn">Para lançar magias é preciso Magia Branca, Magia Elemental, Magia Negra ou Arcano (aba Vantagens). Paladino lança Cura Mágica e Detecção do Mal mesmo sem elas.</div>`;
+ return `${head}<div class="card"><h2>Magias conhecidas <small>${c.mag.length}</small></h2><div class="items">${c.mag.length?c.mag.map((m,i)=>{const cm=RU().magias.find(x=>x.n===m.n);return `<div class="it"><div><h4>${esc(m.n)} <span class="chip">${esc(cm?cm.e:m.e||'')}</span>${cm&&cm.custo?`<span class="cost zero">${esc(cm.custo)}</span>`:''}</h4>${cm?`<p>Alcance: ${esc(cm.a||'—')} · Duração: ${esc(cm.du||'—')}${cm.req?' · Exige: '+esc(cm.req):''}</p>`:''}
+ <input id="n_mag_${i}" style="margin-top:8px;min-height:40px" placeholder="Anotação: efeito, como você lança…" data-li="mag" data-i="${i}" value="${esc(m.nota)}"></div><div class="itc"><button class="ib" data-act="rm" data-k="mag" data-i="${i}" aria-label="Esquecer ${esc(m.n)}">×</button></div></div>`}).join(''):'<p class="muted">Nenhuma magia extra ainda.</p>'}</div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-act="pick" data-k="magias">+ Aprender magia</button><button class="btn sm ghost" data-act="custom" data-k="magias">Criar própria</button></div></div>`}
+
+/* ---- passo a passo ---- */
+const STEPS=[
+['Conceito','Uma ideia curta do herói: “sapo samurai”, “policial do espaço”. Primeira vez? Comece por um modelo pronto de Novato e mude o que quiser depois.',c=>!!(c.conceito||'').trim()&&c.nome!=='Novo herói',(c,k)=>cardModels(c)+'<div style="height:18px"></div>'+cardWho(c)],
+['Pontuação','O mestre diz com quantos pontos vocês começam. Primeira vez jogando? Quase sempre Novato (5 pontos). Quanto mais pontos, mais desvantagens são permitidas.',c=>true,(c,k)=>cardScale(c)],
+['Características','Cada ponto compra 1 ponto numa característica, de 0 a 5. Habilidade é a mais importante (o livro recomenda pelo menos 2). Resistência dá 5 PVs e 5 PMs por ponto. Não se preocupe em gastar tudo agora: dá para voltar.',c=>AT.some(([a])=>c.attr[a]>0),(c,k)=>`<div class="grid2">${cardAttr(c,k)}${cardCombat(c,k)}</div>`],
+['Raça','A vantagem única diz o que o herói é. Ela é opcional: sem nenhuma, ele é humano. Os bônus e poderes da raça já estão no custo.',c=>true,(c,k)=>cardRace(c,k)],
+['Vantagens','Poderes especiais, quase sempre de 1 ou 2 pontos. Muitas gastam PMs para usar, então confira se você terá PMs suficientes. Para ser mago, escolha uma escola de magia (Branca, Elemental, Negra ou Arcano).',c=>true,(c,k)=>cardVant(c,k)],
+['Perícias','Opcionais. Perícia completa custa 2 pontos; ou 1 ponto compra 3 especializações de qualquer perícia. Perícias nunca mudam FA nem FD.',c=>true,(c,k)=>cardPer(c,k)],
+['Magias','Só para quem tem uma escola de magia. As 6 magias iniciais vêm de graça; Clericato, Mentor e Patrono dão 3 extras cada, escolhidas pelo mestre.',c=>true,(c,k)=>cardMag(c,k)],
+['Desvantagens','Gastou pontos demais? Desvantagens dão pontos extras, até o limite da sua escala (Novato −3, Lutador −4, Campeão −5, Lenda −6). Desvantagens que já vêm na raça não dão pontos de novo. Insano tem 17 formas (a Fobia em 3 graus): toque em “Ver formas de Insano”.',c=>true,(c,k)=>cardDesv(c,k)],
+['Revisão e aprovação','Os pontos livres precisam ficar em 0. Confira se tudo combina com o conceito. O último passo é a aprovação do mestre: mande a ficha para ele (aba Exportar) e ajuste o que ele pedir.',c=>calc(c).free===0&&!calc(c).warns.length,(c,k)=>`${warnBox(k)}${k.free===0&&!k.warns.length?'<div class="ok">Tudo certo pelas regras. Agora é com o mestre.</div>':''}<div class="grid2">${cardBudget(c,k)}${cardCombat(c,k)}</div>`],
+['Toques finais','História, aparência e manias sem efeito em regras deixam o herói vivo. Os pertences dependem das perícias e da conversa com o mestre. O dinheiro inicial é 1d×100 Moedas, ajustado pelas vantagens e desvantagens.',c=>!!c.dinheiro,(c,k)=>`<div class="grid2">${cardMoney(c,k)}<div class="card"><h2>História</h2><textarea id="f_notas" data-f="notas" style="min-height:220px" placeholder="De onde veio, como ganhou os poderes, quem são aliados e inimigos…">${esc(c.notas)}</textarea></div></div>`]];
+function moneyMods(c){const has=(kind,id)=>c[kind].some(v=>v.k===id),m=[];const add=(d,f,n,t)=>m.push({d,f,n,t});
+ if(has('vant','riqueza'))return{rich:true,m};
+ add(1,100,1,'Base');
+ if(has('vant','apinof'))add(1,50,1,'Aparência Inofensiva');if(has('vant','bfama'))add(1,50,1,'Boa Fama');
+ if(has('vant','cleric')||has('vant','paladino'))add(1,10,-1,'Clericato ou Paladino');
+ if(has('vant','genial'))add(2,100,1,'Genialidade');if(has('vant','patrono'))add(2,100,1,'Patrono');if(has('vant','torcida'))add(1,10,1,'Torcida');
+ c.per.forEach(p=>{if(p.full)add(2,100,1,'Perícia '+p.n);else p.esp.forEach(e=>add(1,50,1,'Especialização '+e))});
+ if(has('desv','assomb')||has('desv','maldic'))add(1,10,-1,'Assombrado/Maldição');
+ c.desv.filter(v=>v.k==='codhon'&&(v.op==='dos Heróis'||v.op==='da Honestidade')).forEach(v=>add(1,10,-1,'Código '+v.op));
+ if(has('desv','inculto'))add(1,100,-1,'Inculto');if(has('desv','insano'))add(1,50,-1,'Insano');if(has('desv','mafama'))add(1,100,-1,'Má Fama');if(has('desv','monstr'))add(1,10,-1,'Monstruoso');
+ return{rich:false,m}}
+function cardMoney(c,k){const mm=moneyMods(c);return `<div class="card"><h2>Dinheiro inicial</h2>${mm.rich?'<p>Com Riqueza: 1d×100.000.000 Moedas (ignora os outros ajustes).</p>':`<ul class="rules">${mm.m.map(x=>`<li>${x.n<0?'−':'+'} ${x.d}d×${x.f} <span class="muted">${esc(x.t)}</span></li>`).join('')}</ul>`}
+ <div class="row" style="margin-top:10px"><button class="btn blu" data-act="money">Rolar dinheiro</button></div>
+ <div style="margin-top:12px"><label for="f_din">Dinheiro</label><input id="f_din" data-f="dinheiro" value="${esc(c.dinheiro)}" placeholder="Ex.: 350 Moedas"></div>
+ <p class="muted">Resultado negativo vira dívida. 1 Moeda vale uma peça de cobre (ou cerca de 1 Real).</p></div>`}
+function cardModels(c){return `<div class="card"><h2>Modelos prontos <small>Novato, 5 pontos</small></h2><p class="muted" style="margin-top:0">Cada modelo segue um dos papéis de combate do Manual. Escolher um troca características, vantagens, desvantagens e perícias desta ficha.</p>
+ <div class="scl">${MODELOS.map(m=>`<button class="scb" data-act="model" data-id="${m.id}"><b>${esc(m.n)}</b><span class="chip">${esc(m.papel)}</span><div class="muted" style="margin-top:4px">${esc(m.t)}</div><div class="muted">F${m.attr.F} H${m.attr.H} R${m.attr.R} A${m.attr.A} PdF${m.attr.P}</div></button>`).join('')}</div></div>`}
+function howTo(){return `<ul class="rules">
+ <li><b>Teste:</b> role 1 dado. Tirou igual ou menos que a característica pedida (quase sempre H), conseguiu. 6 sempre falha. Tarefa fácil dá +2 a +4; difícil, −1 a −3.</li>
+ <li><b>Iniciativa:</b> no começo da luta, cada um rola 1d + H. Quem tirar mais age primeiro, a luta toda.</li>
+ <li><b>Ataque (FA):</b> H + F + 1d corpo a corpo, ou H + PdF + 1d à distância.</li>
+ <li><b>Defesa (FD):</b> H + A + 1d. O alvo perde em PVs a diferença FA − FD. Se a FD for igual ou maior, não há dano.</li>
+ <li><b>Crítico:</b> 6 no dado da FA dobra a F (ou PdF); 6 na FD dobra a A.</li>
+ <li><b>Esquiva:</b> antes da FD, teste de H com penalidade igual à H do atacante. Deu certo, não leva o golpe. Até H esquivas por turno.</li>
+ <li><b>Surpreso ou indefeso:</b> FD é só a Armadura, sem H e sem dado.</li>
+ <li><b>PMs</b> pagam magias e poderes. <b>PVs</b> a 0: o mestre decide ou rola o Teste de Morte. Uma noite de descanso recupera tudo.</li>
+ <li><b>PE</b> (experiência): ganhos no fim de cada aventura; 10 PE viram 1 ponto novo na ficha.</li></ul>
+ <p class="muted">As únicas regras obrigatórias do combate são iniciativa, FA e FD; o resto o mestre usa se quiser.</p>`}
+function wizard(c,k){const i=Math.min(Math.max(ui.step|0,0),STEPS.length-1),[t,txt,done,body]=STEPS[i];
+ return `<div class="wbar" role="tablist" aria-label="Passos">${STEPS.map((s,j)=>`<button aria-label="Passo ${j+1}: ${esc(s[0])}" class="${j===i?'cur':s[2](c)&&j<i?'done':''}" data-act="go" data-id="${j}"></button>`).join('')}</div>
+ <div class="whead"><div class="wnum">${i+1}</div><div><h2>${esc(t)}</h2><p>${esc(txt)}</p></div></div>
+ ${i!==8?warnBox({warns:k.warns.filter(w=>/a mais|desvantagens somam/i.test(w))}):''}
+ ${body(c,k)}
+ <div class="wnav"><button class="btn ghost" data-act="go" data-id="${i-1}" ${i===0?'disabled':''}>‹ Voltar</button>
+ ${i<STEPS.length-1?`<button class="btn pri" data-act="go" data-id="${i+1}">Próximo: ${esc(STEPS[i+1][0])} ›</button>`:`<button class="btn pri" data-act="finish">${c.criando?'Concluir criação':'Ir para a ficha'}</button>`}</div>`}
+
+const TABV={
+passo:(c,k)=>wizard(c,k),
+ficha(c,k){return `${warnBox(k)}<div class="grid2">${cardWho(c)}${cardRace(c,k)}${cardAttr(c,k)}${cardCombat(c,k)}${cardScale(c)}${cardBudget(c,k)}</div>`},
+vant(c,k){return `${warnBox(k)}<div class="grid2">${cardVant(c,k)}${cardDesv(c,k)}</div>`},
+per(c,k){return warnBox(k)+cardPer(c,k)},
+mag(c,k){return warnBox(k)+cardMag(c,k)},
+itens(c,k){return `<div class="grid2"><div class="card"><h2>Inventário</h2><div class="items">${c.inv.length?c.inv.map((x,i)=>`<div class="it"><div class="fields" style="grid-template-columns:minmax(0,1fr) 80px">
+ <div><label for="iv_n${i}">Item</label><input id="iv_n${i}" data-inv="n" data-i="${i}" value="${esc(x.n)}"></div><div><label for="iv_q${i}">Qtd</label><input id="iv_q${i}" type="number" data-inv="q" data-i="${i}" value="${esc(x.q)}"></div>
+ <div style="grid-column:1/-1"><input id="iv_o${i}" data-inv="nota" data-i="${i}" placeholder="Observação (efeito, bônus…)" value="${esc(x.nota)}"></div></div>
+ <div class="itc"><button class="ib" data-act="rminv" data-i="${i}" aria-label="Remover item">×</button></div></div>`).join(''):'<p class="muted">Mochila vazia.</p>'}</div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-act="addinv">+ Item</button></div>
+ <p class="muted">Itens não podem dar efeito de vantagem (óculos de visão noturna, animal treinado…): isso se compra com pontos ou se conquista na aventura.</p></div>
+ ${cardMoney(c,k)}
+ <div class="card"><h2>História e anotações</h2><textarea id="f_notas" data-f="notas" style="min-height:320px" placeholder="Origem, aliados, inimigos, pistas da campanha…">${esc(c.notas)}</textarea></div></div>`},
+evo(c,k){const cfg=RU().cfg;return `<div class="grid2"><div class="card"><h2>Experiência <small>${k.peTot} PE</small></h2>
+ <p style="margin:0 0 4px;font-weight:800">${cfg.pePt} PE = 1 ponto de personagem. Faltam ${k.peNext} PE para o próximo.</p>
+ <div class="prog"><i style="width:${(cfg.pePt-k.peNext)/cfg.pePt*100}%"></i></div>
+ <form id="peForm" class="fields" style="margin-top:14px;grid-template-columns:90px minmax(0,1fr) auto;align-items:end">
+  <div><label for="pe_q">PE</label><input id="pe_q" type="number" value="1"></div><div><label for="pe_m">Motivo</label><input id="pe_m" placeholder="Aventura 3: derrotou o ogro"></div>
+  <button class="btn pri" type="submit">Registrar</button></form>
+ <p class="muted">Número negativo = PE gasto (magia nova, recuperação, sucesso automático…).</p>
+ <div style="margin-top:8px">${c.pe.slice().reverse().map(e=>`<div class="peline"><span class="muted d">${fdate(e.d)}</span><span>${esc(e.m)}</span><b style="color:${e.q<0?'var(--pink)':'var(--blue)'}">${sgn(e.q)}</b><button class="ib" data-act="rmpe" data-id="${esc(e.id)}" aria-label="Apagar registro">×</button></div>`).join('')}</div>
+ <div style="margin-top:14px"><label for="f_extra">Pontos extras dados pelo mestre</label><input id="f_extra" type="number" data-fn="extra" value="${+c.extra||0}"></div>
+ <label style="margin-top:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_criando" data-fc="criando" ${c.criando?'checked':''} style="width:22px;min-height:22px"> Personagem em criação (aplica os limites de herói novo)</label></div>
+ <div class="card"><h2>Como ganhar e usar PE</h2><ul class="rules">
+ <li><b>Por aventura</b> (mínimo 1, máximo 10): +1 por sobreviver, +1 por cumprir a missão, +1 por inimigo vencido em combate justo, +1 por interpretar bem.</li>
+ <li><b>Perde</b> 1 PE por derrota em combate justo, por companheiro morto ou perdido e por violação de Código de Honra.</li>
+ <li><b>Inimigo forte</b> rende (pontos dele ÷ 10) PE; quem dá o golpe final leva metade (mínimo 2), os outros 1.</li>
+ <li><b>Evoluir:</b> 10 PE = 1 ponto para características, vantagens (não vantagens únicas) ou recomprar desvantagens.</li>
+ <li><b>Magia nova:</b> 1 PE. <b>Recuperação:</b> 1 PE = 5 PVs, 2 PE = 5 PMs. <b>Sucesso automático</b> ou <b>crítico</b> comprado antes da rolagem: 1 PE.</li>
+ <li><b>Tesouro:</b> 1 PE pode virar 100 Moedas (o contrário não).</li></ul>
+ <h2 style="margin-top:18px">Histórico da ficha</h2><div class="hist">${c.hist.map(h=>`<div><time>${esc(fdate(h.t))} ${esc(String(h.t).slice(11))}</time>${esc(h.m)}</div>`).join('')}</div></div></div>`},
+sess(c,k){const pv=c.pv??k.pvMax,pm=c.pm??k.pmMax,pdm=k.pdm>0&&pv>0&&pv<=k.pdm;const qb=t=>`<div class="qb"><button class="minus" data-act="hp" data-t="${t}" data-d="-5">−5</button><button class="minus" data-act="hp" data-t="${t}" data-d="-1">−1</button><button class="plus" data-act="hp" data-t="${t}" data-d="1">+1</button><button class="plus" data-act="hp" data-t="${t}" data-d="5">+5</button>
+ <form class="cust row" data-hpform="${t}" style="flex-wrap:nowrap"><input id="hpv_${t}" type="number" placeholder="valor" aria-label="Valor" style="min-height:48px"><button class="btn sm" type="submit" style="min-height:48px">−/+</button></form></div>`;
+ return `<details class="card" style="margin-bottom:18px"${c.criando||!c.pe.length?' open':''}><summary style="cursor:pointer;font:400 20px 'Dela Gothic One',sans-serif">Como se joga (resumo)</summary>${howTo()}</details><div class="grid2"><div class="card"><div class="meter"><div class="top"><h2>Pontos de Vida</h2><div class="big">${pv}<small>/${k.pvMax}</small></div></div><div class="bar pv"><i style="width:${Math.max(0,Math.min(100,pv/k.pvMax*100))}%"></i></div>${qb('pv')}</div>
+ <div class="meter"><div class="top"><h2>Pontos de Magia</h2><div class="big">${pm}<small>/${k.pmMax}</small></div></div><div class="bar pm"><i style="width:${Math.max(0,Math.min(100,pm/k.pmMax*100))}%"></i></div>${qb('pm')}</div>
+ <p class="muted">No campo “valor”, número negativo tira e positivo soma. PVs nunca ficam negativos.</p>
+ <div class="row"><button class="btn blu" data-act="rest" data-id="full">Noite de descanso</button><button class="btn" data-act="rest" data-id="2h">2 horas (+${Math.max(k.tot('R'),0)})</button>
+ <button class="btn sm ghost" data-act="pebuy" data-id="pv">1 PE → +5 PV</button><button class="btn sm ghost" data-act="pebuy" data-id="pm">2 PE → +5 PM</button></div>
+ ${pv===0?'<div class="warn" style="margin-top:12px">0 PVs: Teste de Morte (1 muito fraco, 2–3 inconsciente, 4–5 quase morto, 6 morto). Ou o mestre decide.</div>':''}</div>
+ <div class="card"><h2>Rolagens de combate</h2><div class="derived"><div class="dv"><b>${k.tot('F')+k.tot('H')}+1d</b><span>FA corpo a corpo</span></div><div class="dv"><b>${k.tot('P')+k.tot('H')}+1d</b><span>FA à distância</span></div><div class="dv"><b>${k.tot('A')+k.tot('H')}+1d</b><span>FD</span></div></div>
+ <h2 style="margin-top:18px">Condições</h2><div class="conds">${pdm?'<span class="cond auto">Perto da Morte</span>':''}${CONDS.map(x=>`<button class="cond" aria-pressed="${c.cond.includes(x)}" data-act="cond" data-id="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ <h2 style="margin-top:18px">Atalhos</h2><div class="items">${c.vant.map(v=>`<div class="it"><div><h4>${esc(v.n)}${v.lv>1?` nv ${v.lv}`:''}</h4><p>${esc(v.nota||((catOf('vant',v)||{}).d)||'')}</p></div></div>`).join('')||'<p class="muted">Suas vantagens aparecem aqui para consulta rápida.</p>'}</div>
+ <form id="quickPE" class="row" style="margin-top:16px;flex-wrap:nowrap"><input id="qpe" type="number" placeholder="PE ganhos agora" aria-label="PE ganhos"><button class="btn pri" type="submit">+ PE</button></form></div></div>`},
+exp(c){const inFrame=self!==top;return `<div class="grid2"><div class="card"><h2>Levar ou guardar a ficha</h2>
+ <p>As fichas ficam só neste aparelho. Exporte de vez em quando como cópia de segurança, para mandar ao mestre ou para abrir em outro aparelho.</p>
+ <div class="row"><button class="btn pri" data-act="dl">Baixar arquivo da ficha</button><button class="btn" data-act="copycode">Copiar código (para WhatsApp)</button>
+ ${inFrame?'':'<button class="btn" data-act="print">Imprimir / salvar PDF</button>'}</div>
+ ${inFrame?'<p class="muted">Para imprimir ou salvar em PDF, abra o aplicativo no navegador fora do Claude.</p>':''}
+ <div style="margin-top:14px"><label for="codeOut">Código da ficha</label><textarea id="codeOut" readonly style="min-height:110px;font-size:13px">${esc(encode(c))}</textarea></div>
+ <label style="margin-top:14px">Resumo em texto</label><textarea id="sumOut" readonly style="min-height:110px;font-size:13px">${esc(summary(c))}</textarea></div>
+ <div class="card"><h2>Outras ações</h2><div class="row"><button class="btn" data-act="dup">Duplicar ficha</button><button class="btn" data-act="import">Importar outra ficha</button><button class="btn" data-act="del" style="color:var(--pink)">Apagar ficha</button></div>
+ <h2 style="margin-top:18px">Backup de tudo</h2><p class="muted">Todas as fichas e as regras da mesa num só arquivo.</p><div class="row"><button class="btn" data-act="dlall">Baixar backup completo</button></div></div></div>
+ <div class="print-only">${esc(summary(c)).replace(/\n/g,'<br>')}</div>`}
+};
+function kitInfo(c){const kt=RU().kits.find(x=>x.n===c.kit);if(!kt)return'';return `<div class="it" style="margin-top:12px"><div><h4>Kit ${esc(kt.n)}${kt.conf?'<span class="conf">preencher</span>':''}</h4><p>${esc(kt.d)}</p>
+ ${kt.req?`<p><b>Requisitos:</b> ${esc(kt.req)}</p>`:'<p>Kits não estão no Manual Alpha Revisado. Preencha requisitos e poderes em Regras da mesa › Kits.</p>'}${kt.poderes?`<p><b>Poderes:</b> ${esc(kt.poderes)}</p>`:''}
+ <input id="f_kitn" style="margin-top:8px;min-height:40px" data-f="kitNota" placeholder="Poderes de kit escolhidos" value="${esc(c.kitNota)}"></div></div>`}
+function summary(c){const k=calc(c);const it=(kind)=>c[kind].map(v=>`${v.n}${v.k==='atesp'&&(v.mods||[]).length?' ('+v.mods.join(', ')+')':''}${v.lv>1?' x'+v.lv:''}${v.nota?' ['+v.nota+']':''} (${sgn(costOf(c,kind,v))} pt)`).join('; ')||'—';
+ return `${c.nome.toUpperCase()} (${k.budget} pts, ${k.sc.n}): F${k.tot('F')}, H${k.tot('H')}, R${k.tot('R')}, A${k.tot('A')}, PdF${k.tot('P')}; ${k.pvMax} PVs, ${k.pmMax} PMs
+Raça: ${c.raca||'Humano'}${k.ra?' ('+sgn(k.ra.c)+' pt)':''}${c.kit?' · Kit: '+c.kit:''}
+Vantagens: ${it('vant')}
+Desvantagens: ${it('desv')}
+Perícias: ${c.per.map(p=>p.full?p.n:p.n+': '+p.esp.join(', ')).join('; ')||'—'}
+Magias: ${k.caster?[...INI,...c.mag.map(m=>m.n).filter(n=>!INI.includes(n))].join(', '):(c.mag.map(m=>m.n).join(', ')||'—')}
+Itens: ${c.inv.map(i=>i.n+(i.q>1?' x'+i.q:'')).join(', ')||'—'} · Dinheiro: ${c.dinheiro||'—'}
+Experiência: ${k.peTot} PE${c.jogador?'\nJogador: '+c.jogador:''}`}
+
+/* ============ EXPORTAR / IMPORTAR ============ */
+function encode(o){return 'FH1:'+btoa(unescape(encodeURIComponent(JSON.stringify({fh:1,char:o}))))}
+function decode(t){t=t.trim();if(t.startsWith('FH1:'))return JSON.parse(decodeURIComponent(escape(atob(t.slice(4).replace(/\s/g,'')))));return JSON.parse(t)}
+async function download(name,text){try{const dlc=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dlc){await dlc.save({filename:name,data:new Blob([text],{type:'application/json'})});toast('Arquivo salvo');return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ if(self!==top)toast('Se o arquivo não baixar, use Copiar código')}
+const slug=s=>(s||'ficha').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase().replace(/^-|-$/g,'');
+function importData(o){if(o&&o.char){const c=fix(o.char);if(store.chars.some(x=>x.id===c.id))c.id=uid();log(c,'Ficha importada');store.chars.push(c);save();ui.view='char';ui.cur=c.id;ui.tab='ficha';render();toast('Ficha importada: '+c.nome);return true}
+ if(o&&o.rulesOnly&&o.rules){store.rules=o.rules.v===RVER?{...DEFRULES(),...o.rules,cfg:{...DEFRULES().cfg,...(o.rules.cfg||{})}}:migrateRules(o.rules);save();render();toast('Regras da mesa importadas');return true}
+ if(o&&o.backup){let n=0;(o.chars||[]).forEach(ch=>{const c=fix(ch);const i=store.chars.findIndex(x=>x.id===c.id);if(i>=0)store.chars[i]=c;else store.chars.push(c);n++});if(o.rules)store.rules=o.rules.v===RVER?o.rules:migrateRules(o.rules);save();ui.view='home';render();toast(n+' ficha(s) restauradas');return true}
+ return false}
+
+/* ============ JANELAS ============ */
+const modal=document.getElementById('modal');
+let modalState=null;
+function openModal(title,body,foot,onBind){modal.innerHTML=`<div class="ov" data-act="closeov"><div class="md" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="mdh"><h2>${esc(title)}</h2><button class="ib" data-act="close" aria-label="Fechar">×</button></div><div class="mdb">${body}</div>${foot?`<div class="mdf">${foot}</div>`:''}</div></div>`;
+ onBind&&onBind(modal);const f=modal.querySelector('input,textarea,select');f&&f.focus()}
+function closeModal(){modal.innerHTML='';modalState=null}
+function ask(msg,okTxt,fn,noTxt){openModal('Confirmar',`<p>${esc(msg)}</p>`,`<button class="btn ghost" id="askNo">${esc(noTxt||'Cancelar')}</button><button class="btn pri" id="askOk">${esc(okTxt)}</button>`,m=>{m.querySelector('#askOk').onclick=()=>{closeModal();fn(true)};m.querySelector('#askNo').onclick=()=>{closeModal();if(noTxt)fn(false)}})}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+
+function picker(kind,only){const r=RU();const arr=kind==='magias'?r.magias:r[kind];const title=only?'Insano: todas as formas':{vant:'Escolher vantagem',desv:'Escolher desvantagem',magias:'Aprender magia'}[kind];
+ const draw=q=>{q=(q||'').toLowerCase();const c=cur(),k=calc(c);let list=arr;if(only)list=arr.filter(x=>x.id===only);const basic=store.basic!==false;
+  if(kind!=='magias'&&!only){if(basic)list=list.filter(x=>!ADV.has(x.id));list=[...list].sort((a,b)=>(REC.has(b.id)-REC.has(a.id)))}
+  if(kind==='magias'){const can=m=>{if(/todas/i.test(m.e))return true;const need=m.e.replace(/\(.*?\)/g,'').split(/,| ou | e /).map(s=>s.trim()).filter(Boolean);return need.some(s=>k.sch.has(s))};
+   return list.filter(x=>!q||(x.n+' '+x.e).toLowerCase().includes(q)).map(x=>{const has=c.mag.some(m=>m.n===x.n)||(k.caster&&x.ini);
+    return `<div class="pick"><div><h4>${esc(x.n)} <span class="chip">${esc(x.e)}</span>${x.ini?'<span class="chip">inicial</span>':''}${k.caster&&!can(x)?'<span class="conf">outra escola</span>':''}</h4><p>Custo: ${esc(x.custo||'—')} · Alcance: ${esc(x.a||'—')} · Duração: ${esc(x.du||'—')}${x.req?' · Exige: '+esc(x.req):''}</p></div>
+    <button class="btn sm ${has?'ghost':'pri'}" data-act="pickadd" data-k="magias" data-n="${esc(x.n)}" ${has?'disabled':''}>${has?'Já sabe':'Aprender'}</button></div>`}).join('')||'<p class="muted">Nada encontrado.</p>'}
+  return list.filter(x=>!q||(x.n+' '+(x.d||'')+' '+(x.op||[]).map(o=>o.n+' '+o.d).join(' ')).toLowerCase().includes(q)).map(x=>{const has=c[kind].some(v=>v.k===x.id);const apt=kind==='vant'&&k.ra&&k.ra.apt&&k.ra.apt[x.id]!=null;
+   if(x.op)return `<div class="pick"><div><h4>${esc(x.n)}${x.conf?'<span class="conf">conferir</span>':''}</h4><p>${esc(x.d)}</p></div><span></span>
+    <div class="opts">${x.op.map(o=>{const got=c[kind].some(v=>v.k===x.id&&v.op===o.n);return `<div class="opt"><div><b>${esc(o.n)}</b> ${costTag(o.c)}${AVOID.includes(o.n)?'<span class="conf">evite na 1ª campanha</span>':''}<p>${esc(o.d)}</p></div><button class="btn sm ${got?'ghost':'pri'}" data-act="pickadd" data-k="${kind}" data-id="${esc(x.id)}" data-op="${esc(o.n)}" ${got?'disabled':''}>${got?'Já tem':'Escolher'}</button></div>`}).join('')}</div></div>`;
+   return `<div class="pick"><div><h4>${esc(x.n)} ${costTag(apt?k.ra.apt[x.id]:x.c,x.max>1?'/nv':'')}${apt?'<span class="chip">aptidão</span>':''}${REC.has(x.id)?'<span class="chip" style="border-color:var(--blue);color:var(--blue)">boa para começar</span>':''}${ADV.has(x.id)?'<span class="conf">avançada</span>':''}${x.conf?'<span class="conf">conferir</span>':''}</h4><p>${esc(x.d)}</p></div>
+   <button class="btn sm ${has?'ghost':'pri'}" data-act="pickadd" data-k="${kind}" data-id="${esc(x.id)}" ${has?'disabled':''}>${has?'Já tem':'Adicionar'}</button></div>`}).join('')||'<p class="muted">Nada encontrado. Use “Criar própria”.</p>'};
+ openModal(title,`<input id="pkq" type="search" placeholder="Buscar…" aria-label="Buscar">${kind!=='magias'&&!only?`<label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="pkb" ${store.basic!==false?'checked':''} style="width:22px;min-height:22px"> Esconder as avançadas (bom para a primeira campanha)</label>`:''}<div id="pkl">${draw('')}</div>`,'',m=>{m.querySelector('#pkq').oninput=e=>{m.querySelector('#pkl').innerHTML=draw(e.target.value)};const b=m.querySelector('#pkb');if(b)b.onchange=()=>{store.basic=b.checked;save();refreshPicker()}});modalState={kind,draw}}
+function refreshPicker(){if(modalState&&modalState.draw){const q=modal.querySelector('#pkq');if(q)modal.querySelector('#pkl').innerHTML=modalState.draw(q.value)}}
+function addMagic(n){const c=cur(),k=calc(c),x=RU().magias.find(y=>y.n===n);
+ const doAdd=pay=>{change('Aprendeu a magia '+n+(pay?' (−1 PE)':''),c=>{c.mag.push({n,e:x?x.e:'',nota:''});if(pay)c.pe.push({id:uid(),d:today(),q:-1,m:'Magia nova: '+n})});refreshPicker();toast(n+' aprendida')};
+ if(!c.criando||k.learned>=k.extraMag)ask(`Aprender ${n} fora das magias extras da criação custa 1 PE. Registrar −1 PE?`,'Sim, −1 PE',yes=>doAdd(yes),'Não registrar');else doAdd(false)}
+function customItem(kind){const isM=kind==='magias';openModal(isM?'Criar magia':kind==='vant'?'Criar vantagem':'Criar desvantagem',
+ `<div class="fields"><div><label for="ci_n">Nome</label><input id="ci_n"></div>${isM?`<div><label for="ci_e">Escola</label><input id="ci_e" placeholder="Branca, Elemental, Negra…"></div><div><label for="ci_c">Custo</label><input id="ci_c" placeholder="Ex.: 2 PMs"></div>`:`<div><label for="ci_c">Custo em pontos ${kind==='desv'?'(negativo)':''}</label><input id="ci_c" type="number" value="${kind==='desv'?-1:1}"></div>`}</div>
+ <div style="margin-top:10px"><label for="ci_d">Descrição</label><textarea id="ci_d"></textarea></div><label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ci_save" checked style="width:22px;min-height:22px"> Guardar também em Regras da mesa</label>`,
+ `<button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" id="ciOk">Adicionar</button>`,m=>{m.querySelector('#ciOk').onclick=()=>{const n=m.querySelector('#ci_n').value.trim();if(!n){toast('Dê um nome');return}
+  const d=m.querySelector('#ci_d').value.trim(),keep=m.querySelector('#ci_save').checked;
+  if(isM){const e=m.querySelector('#ci_e').value.trim(),cu=m.querySelector('#ci_c').value.trim();if(keep&&!RU().magias.some(x=>x.n===n))RU().magias.push({n,e,d,custo:cu,a:'',du:'',req:'',ini:0,conf:0,id:'u'+uid()});closeModal();change('Aprendeu a magia '+n,c=>c.mag.push({n,e,nota:d}))}
+  else{const cst=+m.querySelector('#ci_c').value||0,id='u'+uid();if(keep)RU()[kind].push({id,n,c:cst,max:1,tag:'',d,op:null,conf:0,kind});closeModal();change(`${kind==='vant'?'Vantagem':'Desvantagem'} ${n} adicionada`,c=>c[kind].push({k:keep?id:null,n,c:cst,lv:1,nota:keep?'':d}))}}})}
+
+function rulesModal(sec='cfg'){const r=RU(),cfg=r.cfg;const secs=[['cfg','Cálculos'],['vant','Vantagens'],['desv','Desvantagens'],['racas','Raças'],['kits','Kits'],['magias','Magias'],['pericias','Perícias'],['share','Compartilhar']];
+ const nf=(id,l,v)=>`<div><label for="cf_${id}">${l}</label><input id="cf_${id}" type="number" data-cfg="${id}" value="${v}"></div>`;
+ let body='';
+ if(sec==='cfg')body=`<div class="fields">${nf('pvR','PVs por ponto de R',cfg.pvR)}${nf('pmR','PMs por ponto de R',cfg.pmR)}${nf('pvLv','PVs por nível de PVs Extras',cfg.pvLv)}${nf('pmLv','PMs por nível de PMs Extras',cfg.pmLv)}${nf('pePt','PE para 1 ponto',cfg.pePt)}${nf('custoPer','Custo da perícia completa',cfg.custoPer)}${nf('espPt','Especializações por ponto',cfg.espPt)}${nf('maxAt','Máximo de característica na criação',cfg.maxAt)}${nf('maxDesv','Limite absoluto de desvantagens',cfg.maxDesv)}</div>
+ <h3 style="margin:18px 0 8px;font-size:18px">Escalas de poder</h3>${r.scales.map((s,i)=>`<div class="fields" style="grid-template-columns:minmax(0,1fr) 90px 110px;margin-bottom:8px"><div><label for="sc_n${i}">Nome</label><input id="sc_n${i}" data-sc="n" data-i="${i}" value="${esc(s.n)}"></div><div><label for="sc_p${i}">Pontos</label><input id="sc_p${i}" type="number" data-sc="p" data-i="${i}" value="${s.p}"></div><div><label for="sc_d${i}">Desv. até</label><input id="sc_d${i}" type="number" data-sc="d" data-i="${i}" value="${s.d}"></div></div>`).join('')}
+ <p class="muted">Valores do Manual 3D&amp;T Alpha Revisado. Mude só se a sua mesa usa regras da casa.</p>`;
+ else if(sec==='pericias')body=r.pericias.map((p,i)=>`<div style="margin-bottom:10px"><label for="rp_${i}">${esc(p.n)}: especializações (separe por vírgula)</label><input id="rp_${i}" data-rp="${i}" value="${esc(p.esp.join(', '))}"></div>`).join('');
+ else if(sec==='share')body=`<p>O mestre pode ajustar as regras uma vez e mandar o mesmo pacote para todos os jogadores.</p><div class="row"><button class="btn pri" data-act="dlrules">Baixar regras da mesa</button><button class="btn" data-act="copyrules">Copiar regras como código</button><button class="btn" data-act="import">Importar regras ou ficha</button></div>
+ <h3 style="margin:18px 0 8px;font-size:18px">Voltar ao padrão</h3><p class="muted">Desfaz todas as mudanças nas regras (as fichas continuam).</p><button class="btn" data-act="resetrules" style="color:var(--pink)">Restaurar regras do livro</button>`;
+ else{const arr=r[sec];body=`<p class="muted">${sec==='kits'?'Kits vêm de outro livro (não estão no Manual Alpha Revisado): preencha com o livro da sua mesa.':'Toque num item para editar.'}</p><div class="row" style="margin-bottom:10px"><button class="btn sm pri" data-act="radd" data-s="${sec}">+ Novo</button></div>`+arr.map((x,i)=>`<div class="pick"><div><h4>${esc(x.n)} ${'c' in x&&!x.op?costTag(+x.c||0):''}${x.e?`<span class="chip">${esc(x.e)}</span>`:''}${x.conf?'<span class="conf">conferir</span>':''}</h4><p>${esc(sec==='magias'?'Custo: '+(x.custo||'—'):x.d)}</p></div><button class="btn sm" data-act="redit" data-s="${sec}" data-i="${i}">Editar</button></div>`).join('')}
+ openModal('Regras da mesa',`<div class="seg">${secs.map(([id,n])=>`<button class="tab" aria-selected="${id===sec}" data-act="rsec" data-id="${id}">${n}</button>`).join('')}</div>${body}`,'');modalState={rules:sec}}
+function ruleEdit(sec,i){const arr=RU()[sec];const isNew=i<0;const x=isNew?{n:'',d:'',conf:0,...(sec==='magias'?{e:'',custo:'',a:'',du:'',req:''}:sec==='kits'?{req:'',poderes:''}:sec==='racas'?{c:0,g:'Humanoides',mods:{},apt:{},aptPer:{},gr:[]}:{c:sec==='desv'?-1:1,max:1,tag:'',op:null})}:arr[i];
+ const f=(id,l,v,t='text')=>`<div><label for="re_${id}">${l}</label><input id="re_${id}" type="${t}" value="${esc(v)}"></div>`;
+ openModal(isNew?'Novo item':'Editar '+x.n,`<div class="fields">${f('n','Nome',x.n)}${'c' in x&&!x.op?f('c','Custo',x.c,'number'):''}${'max' in x&&!x.op?f('max','Nível máximo',x.max,'number'):''}${sec==='magias'?f('e','Escola',x.e)+f('custo','Custo',x.custo)+f('a','Alcance',x.a||'')+f('du','Duração',x.du||'')+f('req','Exigências',x.req||''):''}
+ ${sec==='racas'?AT.map(([a,n])=>f('m'+a,'Bônus em '+n,(x.mods||{})[a]||0,'number')).join(''):''}</div>
+ ${x.op?'<p class="muted">Este item tem formas com custos próprios; edite o resumo geral abaixo.</p>':''}
+ <div style="margin-top:10px"><label for="re_d">Resumo</label><textarea id="re_d">${esc(x.d||'')}</textarea></div>
+ ${sec==='kits'?`<div style="margin-top:10px"><label for="re_req">Requisitos</label><textarea id="re_req" style="min-height:60px">${esc(x.req)}</textarea></div><div style="margin-top:10px"><label for="re_pod">Poderes</label><textarea id="re_pod" style="min-height:60px">${esc(x.poderes)}</textarea></div>`:''}
+ <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="re_conf" ${x.conf?'':'checked'} style="width:22px;min-height:22px"> Conferido</label>`,
+ `${isNew?'':'<button class="btn ghost" id="reDel" style="color:var(--pink)">Excluir</button>'}<button class="btn ghost" id="reBack">Voltar</button><button class="btn pri" id="reOk">Salvar</button>`,m=>{
+ const g=id=>m.querySelector('#re_'+id);
+ m.querySelector('#reBack').onclick=()=>rulesModal(sec);
+ if(!isNew)m.querySelector('#reDel').onclick=()=>{arr.splice(i,1);save();rulesModal(sec)};
+ m.querySelector('#reOk').onclick=()=>{const y={...x,n:g('n').value.trim()||x.n||'Sem nome',d:g('d').value,conf:g('conf').checked?0:1};
+  if(g('c'))y.c=+g('c').value||0;if(g('max'))y.max=Math.max(1,+g('max').value||1);
+  if(sec==='magias'){y.e=g('e').value;y.custo=g('custo').value;y.a=g('a').value;y.du=g('du').value;y.req=g('req').value}
+  if(sec==='racas'){y.mods={};AT.forEach(([a])=>{const v=+g('m'+a).value||0;if(v)y.mods[a]=v})}
+  if(sec==='kits'){y.req=g('req').value;y.poderes=g('pod').value}
+  if(isNew){y.id='u'+uid();y.kind=sec;arr.push(y)}else arr[i]=y;
+  save();rulesModal(sec);render()}})}
+function importModal(){openModal('Importar',`<p>Escolha um arquivo exportado pelo app ou cole o código que começa com <b>FH1:</b>.</p><div class="row"><button class="btn pri" data-act="pickfile">Escolher arquivo</button></div>
+ <div style="margin-top:14px"><label for="impTxt">Ou cole o código aqui</label><textarea id="impTxt" style="min-height:140px;font-size:13px"></textarea></div>`,
+ `<button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" id="impOk">Importar código</button>`,m=>{m.querySelector('#impOk').onclick=()=>{try{const o=decode(m.querySelector('#impTxt').value);closeModal();if(!importData(o))toast('Código não reconhecido')}catch(e){toast('Código inválido')}}})}
+function helpModal(){openModal('Como usar',`<h3 style="font-size:20px;margin-bottom:6px">Como se joga</h3>${howTo()}<h3 style="font-size:20px;margin:14px 0 6px">Como usar o app</h3><p><b>Criar:</b> “Novo personagem” abre o passo a passo em 10 etapas, na ordem do Manual: conceito, pontuação, características, raça, vantagens, perícias, magias, desvantagens, revisão e toques finais. O número amarelo no topo mostra os pontos que sobram.</p>
+ <p><b>Evoluir:</b> na aba Evolução, registre os PE de cada aventura. A cada 10 PE entra 1 ponto novo. Desmarque “Personagem em criação” depois da aprovação do mestre, para liberar características acima de 5 (que custam mais).</p>
+ <p><b>Na mesa:</b> a aba Sessão tem PV e PM grandes, descanso, condições e Perto da Morte automático.</p>
+ <p><b>Desfazer:</b> o botão ↶ volta a última mudança. A aba Evolução guarda o histórico.</p>
+ <p><b>Guardar:</b> tudo fica no aparelho, sem conta. Exporte para ter cópia de segurança ou mandar ao mestre.</p>
+ <p><b>Instalar:</b> no celular, abra o link no navegador e use “Adicionar à tela inicial”.</p>
+ <p><b>Regras:</b> custos e números seguem o Manual 3D&amp;T Alpha – Edição Revisada, que a Jambô distribui de graça. Os textos são resumos; consulte o Manual para a regra completa. Kits não estão nesse livro. O Manual da Magia não foi incluído: as 187 magias vêm do Manual básico.</p>`,'')}
+
+/* ============ EVENTOS ============ */
+let portraitFor=null;
+function addItem(kind,id,op){const x=RU()[kind].find(y=>y.id===id);if(!x)return;const o=op&&x.op?x.op.find(z=>z.n===op):null;const c=cur();
+ if(kind==='desv'&&id==='codhon'&&c.desv.filter(v=>v.k==='codhon').length>=4){toast('No máximo 4 Códigos de Honra');return}
+ const n=o?(id==='codhon'?'Código de Honra '+o.n:id==='insano'?'Insano: '+o.n:x.n+' ('+o.n+')'):x.n;
+ change(`${kind==='vant'?'Vantagem':'Desvantagem'} ${n} adicionada`,c=>c[kind].push({k:x.id,n,c:o?o.c:x.c,op:o?o.n:undefined,lv:1,mods:id==='atesp'?[]:undefined,nota:''}));refreshPicker();toast(n+' adicionada')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,ds=t.dataset;const c=cur();
+ if(a==='closeov'&&e.target!==t)return;
+ switch(a){
+ case'home':ui.view='home';closeModal();render();scrollTo(0,0);break;
+ case'open':{ui.view='char';ui.cur=ds.id;const ch=cur();ui.tab=ch&&ch.criando?'passo':'ficha';ui.step=0;render();scrollTo(0,0);break}
+ case'new':{const n=blank();store.chars.push(n);save();ui.view='char';ui.cur=n.id;ui.tab='passo';ui.step=0;render();scrollTo(0,0);setTimeout(()=>{const f=document.getElementById('f_nome');f&&f.select()},50);break}
+ case'tab':ui.tab=ds.id;render();break;
+ case'go':{const i=+ds.id;if(i<0||i>=STEPS.length)break;ui.step=i;render();document.querySelector('.tabs')?.scrollIntoView({block:'start'});break}
+ case'finish':{if(c.criando){const k=calc(c);if(k.free!==0||k.warns.length){ask('Ainda há pontos sobrando ou avisos na revisão. Concluir mesmo assim?','Concluir',()=>{change('Criação concluída',c=>c.criando=false);ui.tab='ficha';render()});break}change('Criação concluída',c=>c.criando=false)}ui.tab='ficha';render();scrollTo(0,0);break}
+ case'howto':openModal('Como se joga',howTo(),'');break;
+ case'model':{const m=MODELOS.find(x=>x.id===ds.id);const apply=()=>change('Modelo '+m.n+' aplicado',c=>{const R=RU();c.attr={...m.attr};c.escala='novato';c.raca=c.raca||'';
+  c.vant=m.vant.map(([id,n,nota])=>{const x=R.vant.find(y=>y.id===id);return{k:id,n:x?x.n:n,c:x?x.c:1,lv:1,mods:id==='atesp'?[]:undefined,nota:nota||''}});
+  c.desv=m.desv.map(([id,op,nota])=>{const x=R.desv.find(y=>y.id===id);const o=x&&x.op?x.op.find(z=>z.n===op):null;const n=o?(id==='codhon'?'Código de Honra '+o.n:id==='insano'?'Insano: '+o.n:x.n+' ('+o.n+')'):(x?x.n:op);return{k:id,n,c:o?o.c:x?x.c:-1,op:o?o.n:undefined,lv:1,nota:o?'':(nota||op||'')}});
+  c.per=JSON.parse(JSON.stringify(m.per));if(!c.conceito)c.conceito=m.t;if(c.nome==='Novo herói')c.nome=m.n});
+  const hasStuff=AT.some(([a])=>c.attr[a])||c.vant.length||c.desv.length;if(hasStuff)ask('Trocar características, vantagens, desvantagens e perícias por este modelo?','Usar modelo',apply);else apply();break}
+ case'scale':{const s=RU().scales.find(x=>x.id===ds.id);if(c.escala===ds.id)break;change(`Escala: ${s.n}`,c=>c.escala=ds.id);break}
+ case'undo':{const i=undo.map(u=>u.id).lastIndexOf(c.id);if(i<0)break;const u=undo.splice(i,1)[0];const idx=store.chars.findIndex(x=>x.id===u.id);store.chars[idx]=JSON.parse(u.s);save();render();toast('Desfeito');break}
+ case'at':{const d=+ds.d,k=ds.id,nm=AT.find(x=>x[0]===k)[1];if(c.attr[k]+d<0)break;change(`${nm} ${c.attr[k]} → ${c.attr[k]+d}`,c=>c.attr[k]+=d);break}
+ case'lv':{const arr=c[ds.k],v=arr[+ds.i],cv=catOf(ds.k,v),max=cv?cv.max:9,nl=(v.lv||1)+ +ds.d;if(nl<1)break;if(nl>max){toast('Nível máximo: '+max);break}
+  if(v.k==='atesp'&&nl>1&&c.criando){toast('Ataque Especial II em diante só com pontos ganhos em jogo');break}
+  change(`${v.n}: nível ${v.lv||1} → ${nl}`,()=>v.lv=nl);break}
+ case'mod':{const v=c.vant[+ds.i],m=ds.m;change(null,()=>{v.mods=v.mods||[];const j=v.mods.indexOf(m);if(j>=0)v.mods.splice(j,1);else v.mods.push(m);log(c,`Ataque Especial: ${j>=0?'tirou':'pôs'} ${m}`)});break}
+ case'rm':{const arr=ds.k==='mag'?c.mag:c[ds.k],v=arr[+ds.i];change(`Removeu ${v.n}`,()=>arr.splice(+ds.i,1));break}
+ case'pick':picker(ds.k);break;
+ case'pickins':picker('desv','insano');break;
+ case'pickadd':if(ds.k==='magias')addMagic(ds.n);else addItem(ds.k,ds.id,ds.op);break;
+ case'custom':customItem(ds.k);break;
+ case'esp':{const p=ds.p,es=ds.e;change(null,c=>{let h=c.per.find(x=>x.n===p);if(!h){h={n:p,full:false,esp:[]};c.per.push(h)}const i=h.esp.indexOf(es);if(i>=0){h.esp.splice(i,1);log(c,`Removeu especialização ${es}`)}else{h.esp.push(es);log(c,`Especialização ${es} (${p})`)}if(!h.full&&!h.esp.length)c.per.splice(c.per.indexOf(h),1)});break}
+ case'espnew':{const p=ds.p;openModal('Nova especialização de '+p,`<label for="en">Nome</label><input id="en">`,`<button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" id="enOk">Adicionar</button>`,m=>{m.querySelector('#enOk').onclick=()=>{const v=m.querySelector('#en').value.trim();if(!v)return;closeModal();change(`Especialização ${v} (${p})`,c=>{let h=c.per.find(x=>x.n===p);if(!h){h={n:p,full:false,esp:[]};c.per.push(h)}if(!h.esp.includes(v))h.esp.push(v)})}});break}
+ case'perfull':{const p=ds.p;change(null,c=>{let h=c.per.find(x=>x.n===p);if(!h){h={n:p,full:false,esp:[]};c.per.push(h)}h.full=!h.full;log(c,h.full?`Comprou a perícia ${p}`:`Deixou a perícia completa ${p}`);if(!h.full&&!h.esp.length)c.per.splice(c.per.indexOf(h),1)});break}
+ case'addinv':change(null,c=>c.inv.push({n:'',q:1,nota:''}));setTimeout(()=>{const f=document.getElementById('iv_n'+(cur().inv.length-1));f&&f.focus()},30);break;
+ case'rminv':{const v=c.inv[+ds.i];change(v.n?'Removeu item '+v.n:null,c=>c.inv.splice(+ds.i,1));break}
+ case'rmpe':{const e2=c.pe.find(x=>x.id===ds.id);change(`Apagou registro de ${e2.q} PE (${e2.m||'sem motivo'})`,c=>c.pe=c.pe.filter(x=>x.id!==ds.id));break}
+ case'hp':{const k=calc(c),T=ds.t,max=T==='pv'?k.pvMax:k.pmMax;change(null,c=>{c[T]=Math.max(0,Math.min(max,(c[T]??max)+ +ds.d))});break}
+ case'rest':{const k=calc(c);if(ds.id==='full')change('Noite de descanso',c=>{c.pv=null;c.pm=null});else change(`Descanso de 2 horas (+${k.tot('R')})`,c=>{const r=Math.max(k.tot('R'),0);c.pv=Math.min(k.pvMax,(c.pv??k.pvMax)+r);c.pm=Math.min(k.pmMax,(c.pm??k.pmMax)+r)});break}
+ case'pebuy':{const k=calc(c),pv=ds.id==='pv';change(pv?'Gastou 1 PE: +5 PVs':'Gastou 2 PE: +5 PMs',c=>{c.pe.push({id:uid(),d:today(),q:pv?-1:-2,m:pv?'Recuperação: +5 PVs':'Recuperação: +5 PMs'});if(pv)c.pv=Math.min(k.pvMax,(c.pv??k.pvMax)+5);else c.pm=Math.min(k.pmMax,(c.pm??k.pmMax)+5)});break}
+ case'cond':{const x=ds.id;change(null,c=>{const i=c.cond.indexOf(x);i>=0?c.cond.splice(i,1):c.cond.push(x)});break}
+ case'money':{const mm=moneyMods(c);let tot=0,parts=[];if(mm.rich){tot=d6()*100000000;parts.push('Riqueza')}else mm.m.forEach(x=>{let s=0;for(let i=0;i<x.d;i++)s+=d6();tot+=x.n*s*x.f});
+  const txt=tot.toLocaleString('pt-BR')+' Moedas'+(tot<0?' (dívida)':'');change('Dinheiro inicial rolado: '+txt,c=>c.dinheiro=txt);toast('Rolou '+txt);break}
+ case'portrait':portraitFor=c.id;document.getElementById('filePortrait').click();break;
+ case'dl':download(slug(c.nome)+'.ficha.json',JSON.stringify({fh:1,char:c},null,1));break;
+ case'dlall':download('fichas-backup-'+today()+'.json',JSON.stringify({fh:1,backup:1,chars:store.chars,rules:store.rules}));break;
+ case'copycode':{const s=encode(c);(navigator.clipboard?.writeText(s)||Promise.reject()).then(()=>toast('Código copiado'),()=>{document.getElementById('codeOut').select();toast('Selecionado: copie com Ctrl+C ou segurando o dedo')});break}
+ case'print':try{window.print()}catch(err){toast('Impressão indisponível aqui')}break;
+ case'dup':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.nome+=' (cópia)';n.hist=[{t:nowStamp(),m:'Duplicada de '+c.nome}];store.chars.push(n);save();ui.cur=n.id;render();toast('Ficha duplicada');break}
+ case'del':ask(`Apagar a ficha de ${c.nome}? Isso não tem volta (a não ser que você tenha exportado).`,'Apagar',()=>{store.chars=store.chars.filter(x=>x.id!==c.id);save();ui.view='home';render()});break;
+ case'import':closeModal();importModal();break;
+ case'pickfile':document.getElementById('fileImport').click();break;
+ case'rules':rulesModal();break;
+ case'help':helpModal();break;
+ case'rsec':rulesModal(ds.id);break;
+ case'redit':ruleEdit(ds.s,+ds.i);break;
+ case'radd':ruleEdit(ds.s,-1);break;
+ case'dlrules':download('regras-da-mesa.json',JSON.stringify({fh:1,rulesOnly:1,rules:store.rules}));break;
+ case'copyrules':{const s='FH1:'+btoa(unescape(encodeURIComponent(JSON.stringify({fh:1,rulesOnly:1,rules:store.rules}))));(navigator.clipboard?.writeText(s)||Promise.reject()).then(()=>toast('Regras copiadas'),()=>toast('Não deu para copiar aqui; use Baixar'));break}
+ case'resetrules':ask('Restaurar as regras do livro? Itens criados pela mesa serão perdidos.','Restaurar',()=>{store.rules=DEFRULES();save();render();toast('Regras restauradas')});break;
+ case'close':case'closeov':closeModal();break;
+ }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.innerHTML)closeModal()});
+let tT;
+document.addEventListener('input',e=>{const t=e.target,c=cur(),ds=t.dataset;
+ if(ds.cfg){RU().cfg[ds.cfg]=Math.max(0,+t.value||0);save();return}
+ if(ds.sc){const s=RU().scales[+ds.i];s[ds.sc]=ds.sc==='n'?t.value:(+t.value||0);save();return}
+ if(ds.rp){RU().pericias[+ds.rp].esp=t.value.split(',').map(x=>x.trim()).filter(Boolean);save();return}
+ if(!c)return;
+ if(ds.f){c[ds.f]=t.value;if(ds.f==='nome'){const h=document.querySelector('.ch-in h1');if(h)h.textContent=t.value}clearTimeout(tT);tT=setTimeout(save,300)}
+ else if(ds.li){const arr=ds.li==='mag'?c.mag:c[ds.li];arr[+ds.i].nota=t.value;clearTimeout(tT);tT=setTimeout(save,300)}
+ else if(ds.inv){const x=c.inv[+ds.i];x[ds.inv]=ds.inv==='q'?(+t.value||0):t.value;clearTimeout(tT);tT=setTimeout(save,300)}});
+document.addEventListener('change',e=>{const t=e.target,c=cur(),ds=t.dataset;
+ if(ds.cfg||ds.sc){render();return}
+ if(!c)return;
+ if(ds.fs){const old=c[ds.fs];if(old===t.value)return;const lab={raca:'Raça',kit:'Kit',escala:'Escala'}[ds.fs];change(`${lab}: ${old||'Humano'} → ${t.value||'Humano'}`,c=>c[ds.fs]=t.value)}
+ else if(ds.bon){const k=ds.bon,v=+t.value||0;if(v===c.bon[k])return;change(`Bônus em ${AT.find(x=>x[0]===k)[1]}: ${c.bon[k]} → ${v}`,c=>c.bon[k]=v)}
+ else if(ds.fn){const v=+t.value||0;if(v===(+c[ds.fn]||0))return;change(`Pontos extras do mestre: ${c[ds.fn]||0} → ${v}`,c=>c[ds.fn]=v)}
+ else if(ds.fc){change(t.checked?'Marcado como em criação':'Criação concluída',c=>c[ds.fc]=t.checked)}
+ else if(ds.f==='nome'){render()}
+ else if(ds.inv==='n'&&t.value){log(c,'Item: '+t.value);save()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=cur();if(!c)return;
+ if(f.id==='peForm'||f.id==='quickPE'){const q=+(f.id==='peForm'?f.querySelector('#pe_q').value:f.querySelector('#qpe').value)||0;if(!q){toast('Informe os PE');return}
+  const m=f.id==='peForm'?f.querySelector('#pe_m').value.trim():'Ganho na sessão';const before=calc(c).fromPE;
+  change(`${q>0?'Ganhou':'Gastou'} ${Math.abs(q)} PE${m?' ('+m+')':''}`,c=>c.pe.push({id:uid(),d:today(),q,m}));const k2=calc(cur());if(k2.fromPE>before)toast(`Novo ponto de personagem! Sobra${k2.free===1?'':'m'} ${k2.free}`);else toast(q+' PE registrados')}
+ else if(f.dataset.hpform){const T=f.dataset.hpform,v=+f.querySelector('input').value||0;if(!v)return;const k=calc(c),max=T==='pv'?k.pvMax:k.pmMax;change(null,c=>{c[T]=Math.max(0,Math.min(max,(c[T]??max)+v))})}});
+document.getElementById('fileImport').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{closeModal();try{if(!importData(decode(t)))toast('Arquivo não reconhecido')}catch(err){toast('Arquivo inválido')}});e.target.value=''});
+document.getElementById('filePortrait').addEventListener('change',e=>{const f=e.target.files[0];if(!f||!portraitFor)return;const img=new Image();img.onload=()=>{const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d');const m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);const url=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);ui.cur=portraitFor;change('Retrato trocado',c=>c.retrato=url)};img.onerror=()=>toast('Não consegui abrir essa imagem');img.src=URL.createObjectURL(f);e.target.value=''});
+
+/* ============ INÍCIO ============ */
+function start(d){load();if(d&&d.view)Object.assign(ui,d);render();banner();
+ window.claude?.hot?.snapshot?.(()=>({...ui}));
+ if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+window.__fh={ui,render,get store(){return store},calc,addItem,cur};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
